@@ -6,14 +6,16 @@
 <p><a class="btn btn-primary" href="/">На главную</a></p>
 {% else %}
 <h1>Результаты</h1>
-<ul class="scores card-box">
+<ul class="scores scores-summary card-box">
   {% for s in topics %}
   {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
   <li class="score tone-{{ tone }}">
     <span class="score-title">{{ s.title }}</span>
-    <span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>
+    <span class="score-side">
+      <span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>
+      {% if not s.checked %}<a href="/test/{{ s.id }}">Проверить</a>{% endif %}
+    </span>
     {% if s.percent is not none %}<div class="bar"><div class="bar-fill" style="width: {{ s.percent }}%"></div></div>{% endif %}
-    {% if not s.checked %}<a href="/test/{{ s.id }}">Проверить</a>{% endif %}
   </li>
   {% endfor %}
 </ul>
