@@ -1,0 +1,147 @@
+import copy
+import json
+import sqlite3
+import subprocess
+import sys
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from seed import validate
+from tests.conftest import ROOT, SCENARIO_S
+
+
+def _repeat_section(html):
+    return html[html.index("Что повторять"):]
+
+
+def _count_attempts(db_path):
+    con = sqlite3.connect(db_path)
+    try:
+        return con.execute("SELECT COUNT(*) FROM attempts").fetchone()[0]
+    finally:
+        con.close()
+
+
+def test_ac1_index_shows_sections(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "Пределы" in r.text
+    assert "Производная" in r.text
+
+
+def test_ac2_results_percent_and_weak_list(client, submit_scenario):
+    resp = submit_scenario(client)
+    assert resp.status_code == 303
+    r = client.get("/results")
+    assert r.status_code == 200
+    assert "67%" in r.text
+    assert "100%" in r.text
+    weak = _repeat_section(r.text)
+    assert "Предел последовательности" in weak
+    assert "Замечательные пределы" not in weak
+    assert "Теорема Ролля" not in weak
+    assert "/tickets/1" in weak
+    assert "/tickets/2" not in weak
+    assert "/tickets/3" not in weak
+
+
+def test_ac3_data_survives_app_restart(db_path, submit_scenario):
+    first = TestClient(create_app(db_path))
+    submit_scenario(first)
+    before = first.get("/results").text
+    sid = first.cookies.get("sid")
+    assert sid
+
+    second = TestClient(create_app(db_path))
+    second.cookies.set("sid", sid)
+    after = second.get("/results")
+    assert after.status_code == 200
+    assert "Сначала пройди диагностику" not in after.text
+    assert "67%" in after.text
+    weak = _repeat_section(after.text)
+    assert "/tickets/1" in weak
+    assert "/tickets/2" not in weak
+    assert "/tickets/3" not in weak
+    assert "Предел последовательности" in _repeat_section(before)
+
+
+def test_ac4_other_client_and_reset_see_no_data(client, db_path, submit_scenario):
+    submit_scenario(client)
+    assert "67%" in client.get("/results").text
+
+    stranger = TestClient(create_app(db_path))
+    assert "Сначала пройди диагностику" in stranger.get("/results").text
+
+    old_sid = client.cookies.get("sid")
+    r = client.post("/reset", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/"
+    assert client.cookies.get("sid") != old_sid
+    assert "Сначала пройди диагностику" in client.get("/results").text
+
+
+def test_ac5_card_marks_change_weak_list_and_diagnostic_resets(client, submit_scenario):
+    submit_scenario(client)
+
+    r = client.post("/cards/1", data={"known": "1"}, follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/tickets/1"
+    assert "/tickets/1" in _repeat_section(client.get("/results").text)
+
+    client.post("/cards/2", data={"known": "1"}, follow_redirects=False)
+    results = client.get("/results").text
+    assert "/tickets/1" not in _repeat_section(results)
+    assert "Все слабые билеты повторены" in results
+
+    client.post("/cards/2", data={"known": "0"}, follow_redirects=False)
+    assert "/tickets/1" in _repeat_section(client.get("/results").text)
+
+    client.post("/cards/2", data={"known": "1"}, follow_redirects=False)
+    assert "/tickets/1" not in _repeat_section(client.get("/results").text)
+    submit_scenario(client)
+    assert "/tickets/1" in _repeat_section(client.get("/results").text)
+    page = client.get("/tickets/1").text
+    assert "Не отмечено" in page
+    assert "Знаю" in page
+
+
+def test_ac6_incomplete_submit_rejected_without_attempt(client, db_path):
+    before = _count_attempts(db_path)
+    partial = {k: v for k, v in SCENARIO_S.items() if k != "q_4"}
+    r = client.post("/test", data=partial, follow_redirects=False)
+    assert r.status_code == 400
+    assert "Ответь на все вопросы" in r.text
+    assert _count_attempts(db_path) == before
+
+
+def test_ac7_unknown_ticket_card_and_bad_known(client):
+    assert client.get("/tickets/999").status_code == 404
+    assert client.post("/cards/999", data={"known": "1"}).status_code == 404
+    assert client.post("/cards/1", data={"known": "5"}).status_code == 400
+
+
+def test_ac8_validate_and_cli_check(sample_data, tmp_path):
+    assert validate(sample_data) == []
+
+    broken = copy.deepcopy(sample_data)
+    ticket3 = next(t for t in broken["tickets"] if t["number"] == 3)
+    ticket3["cards"] = []
+    broken["tickets"][0]["questions"][0]["correct_index"] = 7
+    assert len(validate(broken)) >= 2
+
+    bad_file = tmp_path / "bad.json"
+    bad_file.write_text(json.dumps(broken, ensure_ascii=False), encoding="utf-8")
+    bad = subprocess.run(
+        [sys.executable, "seed.py", "--check", str(bad_file)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert bad.returncode == 1
+
+    good_file = tmp_path / "good.json"
+    good_file.write_text(json.dumps(sample_data, ensure_ascii=False), encoding="utf-8")
+    good = subprocess.run(
+        [sys.executable, "seed.py", "--check", str(good_file)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert good.returncode == 0
