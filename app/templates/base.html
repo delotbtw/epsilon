@@ -13,7 +13,9 @@
       renderMathInElement(document.body, {
         delimiters: [
           {left: "$$", right: "$$", display: true},
-          {left: "$", right: "$", display: false}
+          {left: "$", right: "$", display: false},
+          {left: "\\(", right: "\\)", display: false},
+          {left: "\\[", right: "\\]", display: true}
         ],
         throwOnError: false
       });
@@ -21,7 +23,16 @@
   </script>
 </head>
 <body>
-  <main>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="logo" href="/"><span class="logo-eps">ε</span> Эпсилон</a>
+      <nav class="nav">
+        <a href="/test">Диагностика</a>
+        <a href="/results">Что повторять</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
     {% block content %}{% endblock %}
   </main>
 </body>

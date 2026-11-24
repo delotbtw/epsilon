@@ -1,22 +1,27 @@
 {% extends "base.html" %}
+{% block title %}Диагностика — Эпсилон{% endblock %}
 {% block content %}
 <h1>Диагностика</h1>
-{% if error %}<p><strong>Ответь на все вопросы</strong></p>{% endif %}
+{% if error %}<p class="error" role="alert"><strong>Ответь на все вопросы</strong></p>{% endif %}
 <form method="post" action="/test">
+  {% set ns = namespace(n=0) %}
   {% for g in groups %}
-  <h2>{{ g.title }}</h2>
-  {% for q in g.questions %}
-  <fieldset>
-    <legend>{{ q.text_tex }}</legend>
-    {% for opt in q.options %}
-    <label>
-      <input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}"{% if selected.get(q.id) == loop.index0 %} checked{% endif %}>
-      {{ opt }}
-    </label><br>
+  <section class="test-section">
+    <h2>{{ g.title }}</h2>
+    {% for q in g.questions %}
+    {% set ns.n = ns.n + 1 %}
+    <fieldset class="question">
+      <legend><span class="qnum">{{ ns.n }}.</span> {{ q.text_tex }}</legend>
+      {% for opt in q.options %}
+      <label class="option">
+        <input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}"{% if selected.get(q.id) == loop.index0 %} checked{% endif %}>
+        <span>{{ opt }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
     {% endfor %}
-  </fieldset>
+  </section>
   {% endfor %}
-  {% endfor %}
-  <button type="submit">Завершить</button>
+  <button type="submit" class="btn btn-primary">Завершить</button>
 </form>
 {% endblock %}

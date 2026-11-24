@@ -1,24 +1,31 @@
 {% extends "base.html" %}
+{% block title %}Результаты — Эпсилон{% endblock %}
 {% block content %}
 {% if not attempt %}
-<p>Сначала пройди диагностику</p>
-<p><a href="/test">Пройти диагностику</a></p>
+<p class="notice">Сначала пройди диагностику</p>
+<p><a class="btn btn-primary" href="/test">Пройти диагностику</a></p>
 {% else %}
 <h1>Результаты</h1>
-<table>
+<table class="scores">
   {% for s in scores %}
-  <tr><td>{{ s.title }}</td><td>{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</td></tr>
+  <tr>
+    <td class="score-title">{{ s.title }}</td>
+    <td class="score-bar">
+      <div class="bar"><div class="bar-fill{% if s.percent is not none and s.percent < 50 %} low{% endif %}" style="width: {{ s.percent if s.percent is not none else 0 }}%"></div></div>
+    </td>
+    <td class="score-val">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</td>
+  </tr>
   {% endfor %}
 </table>
 <h2>Что повторять</h2>
 {% if weak %}
-<ul>
+<ul class="ticket-list">
   {% for t in weak %}
-  <li><a href="/tickets/{{ t.number }}">Билет {{ t.number }}. {{ t.title }}</a></li>
+  <li><a class="ticket-card" href="/tickets/{{ t.number }}">Билет {{ t.number }}. {{ t.title }}</a></li>
   {% endfor %}
 </ul>
 {% else %}
-<p>Все слабые билеты повторены</p>
+<p class="notice ok">Все слабые билеты повторены</p>
 {% endif %}
 <p><a href="/">На главную</a></p>
 {% endif %}

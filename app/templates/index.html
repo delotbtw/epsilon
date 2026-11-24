@@ -2,19 +2,20 @@
 {% block content %}
 <h1>Эпсилон</h1>
 {% if sections %}
-<ul>
+<p class="lead">Короткая диагностика по матанализу покажет, какие билеты стоит повторить.</p>
+<ul class="section-list">
   {% for s in sections %}
-  <li>{{ s.title }} — билетов: {{ s.tickets_count }}</li>
+  <li><span>{{ s.title }}</span><span class="muted">билетов: {{ s.tickets_count }}</span></li>
   {% endfor %}
 </ul>
-<p>
-  <a href="/test">Пройти диагностику</a>
-  <a href="/results">Что повторять</a>
+<p class="actions">
+  <a class="btn btn-primary" href="/test">Пройти диагностику</a>
+  <a class="btn" href="/results">Что повторять</a>
 </p>
 <form method="post" action="/reset">
-  <button type="submit">Начать заново</button>
+  <button type="submit" class="btn btn-link">Начать заново</button>
 </form>
 {% else %}
-<p>Нет данных: запустите python seed.py</p>
+<p class="notice">Нет данных: запустите python seed.py</p>
 {% endif %}
 {% endblock %}
