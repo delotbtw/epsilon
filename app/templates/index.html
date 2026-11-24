@@ -1,20 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
 {% if sections %}
-<h1>Найди, где не хватает эпсилон</h1>
-<p class="lead">Узнай свои слабые билеты по матану за 10 минут</p>
-<div class="actions">
-  <a class="btn btn-primary" href="/test">Пройти диагностику</a>
-  <a class="btn btn-secondary" href="/results">Что повторять</a>
+<div class="page-top">
   <form method="post" action="/reset">
     <button type="submit" class="btn btn-ghost">Начать заново</button>
   </form>
+</div>
+<h1>Найди, где не хватает эпсилон</h1>
+<div class="actions">
+  <a class="btn btn-primary" href="/test">Пройти диагностику</a>
+  <a class="btn btn-secondary" href="/results">Что повторять</a>
 </div>
 <ul class="section-list">
   {% for s in sections %}
   <li class="card-box">
     <details class="section-details">
-      <summary><span class="section-title">{{ s.title }}</span><span class="muted num">билетов: {{ s.tickets_count }}</span></summary>
+      <summary><span class="section-title">{{ s.title }}</span><span class="muted num">вопросов: {{ s.tickets_count }}</span></summary>
       <ul class="section-tickets">
         {% for t in s.tickets|default([]) %}
         <li><a href="/tickets/{{ t.number }}">№{{ t.number }}. {{ t.title }}</a></li>

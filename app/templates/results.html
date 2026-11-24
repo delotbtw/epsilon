@@ -20,11 +20,11 @@
 {% if weak %}
 <ul class="ticket-list">
   {% for t in weak %}
-  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="badge badge-weak num">№ {{ t.number }}</span><span class="ticket-name">Билет {{ t.number }}. {{ t.title }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="badge badge-weak num">№ {{ t.number }}</span><span class="ticket-name">Вопрос {{ t.number }}. {{ t.title }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="notice notice-ok">Все слабые билеты повторены</p>
+<p class="notice notice-ok">Все слабые вопросы повторены</p>
 {% endif %}
 <p><a class="btn btn-ghost" href="/">На главную</a></p>
 {% endif %}

@@ -204,6 +204,24 @@ def weak_tickets(conn, sid, attempt_id):
     return [dict(r) for r in rows]
 
 
+def split_answer(text):
+    blocks = []
+    for raw_block in (text or "").split("\n\n"):
+        lines = []
+        for raw in raw_block.split("\n"):
+            line = raw.strip()
+            if not line:
+                continue
+            head, sep, rest = line.partition(": ")
+            if sep and 0 < len(head) <= 60 and "$" not in head and ":" not in head:
+                lines.append({"lead": head + ":", "text": rest.strip()})
+            else:
+                lines.append({"lead": "", "text": line})
+        if lines:
+            blocks.append(lines)
+    return blocks
+
+
 def get_ticket(conn, number, sid):
     t = conn.execute(
         "SELECT t.id, t.number, t.title, t.answer_tex, s.title AS section_title "
@@ -213,6 +231,7 @@ def get_ticket(conn, number, sid):
     if t is None:
         return None
     ticket = dict(t)
+    ticket["answer_blocks"] = split_answer(ticket["answer_tex"])
     cards = conn.execute(
         "SELECT c.id, c.front_tex, c.back_tex, m.known FROM cards c "
         "LEFT JOIN card_marks m ON m.card_id = c.id AND m.sid = ? "

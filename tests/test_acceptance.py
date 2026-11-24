@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import sqlite3
 import subprocess
 import sys
@@ -112,7 +113,7 @@ def test_ac5_card_marks_change_weak_list_and_diagnostic_resets(client, submit_sc
     client.post("/cards/2", data={"known": "1"}, follow_redirects=False)
     results = client.get("/results").text
     assert "/tickets/1" not in _repeat_section(results)
-    assert "Все слабые билеты повторены" in results
+    assert "Все слабые вопросы повторены" in results
 
     client.post("/cards/2", data={"known": "0"}, follow_redirects=False)
     assert "/tickets/1" in _repeat_section(client.get("/results").text)
@@ -182,3 +183,62 @@ def test_ac8_validate_and_cli_check(sample_data, tmp_path):
         cwd=ROOT, capture_output=True, text=True,
     )
     assert good.returncode == 0
+
+
+def test_index_terminology_and_layout_5a(client):
+    # EXTRA (spec 5a): terminology, removed tagline, buttons
+    html = client.get("/").text
+    assert "вопросов: " in html
+    assert "билетов:" not in html
+    assert "Узнай свои слабые билеты" not in html
+    for label in ("Пройти диагностику", "Что повторять", "Начать заново"):
+        assert label in html
+
+
+def test_ticket_page_heading_and_title_5a(client):
+    # EXTRA (spec 5a): "Вопрос N." heading, no "Раздел:", tab title
+    html = client.get("/tickets/1").text
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
+    assert h1 and "Вопрос 1." in h1.group(1)
+    assert "Раздел:" not in html
+    title = re.search(r"<title[^>]*>(.*?)</title>", html, re.S)
+    assert title and "Вопрос 1 — Эпсилон" in title.group(1)
+
+
+ANSWER_TEX = (
+    "Аксиомы сложения: $a+b=b+a$\n\n"
+    "Теорема о пределе: единственность $\\lim x_n$\n"
+    "Просто строка без двоеточия\n"
+    "Формула $f: X\\to Y$ внутри\n\n"
+    "Тест: <b>x</b>"
+)
+
+
+def _answer_page(tmp_path, sample_data):
+    data = copy.deepcopy(sample_data)
+    data["tickets"][0]["answer_tex"] = ANSWER_TEX
+    from seed import load
+    path = tmp_path / "answer.db"
+    load(data, str(path))
+    return TestClient(create_app(str(path))).get("/tickets/1").text
+
+
+def test_answer_italic_lead_blocks_and_escaping_5a(tmp_path, sample_data):
+    # EXTRA (spec 5a): answer_blocks parsing, italic lead, block split, escaping
+    html = _answer_page(tmp_path, sample_data)
+    assert "<em>Аксиомы сложения:</em>" in html
+    assert "<em>Теорема о пределе:</em>" in html
+    assert "<em>Просто строка" not in html
+    assert "<em>Формула" not in html
+    assert "Просто строка без двоеточия" in html
+    assert "Формула $f: X" in html
+
+    blocks = [m.start() for m in re.finditer(r'class="[^"]*\banswer-block\b', html)]
+    assert len(blocks) == 3
+    assert blocks[0] < html.index("<em>Аксиомы сложения:</em>") < blocks[1]
+    assert blocks[1] < html.index("<em>Теорема о пределе:</em>") < blocks[2]
+    assert blocks[1] < html.index("Формула $f") < blocks[2]
+    assert len(re.findall(r'class="[^"]*\banswer-line\b', html)) == 5
+
+    assert "<b>x</b>" not in html
+    assert "&lt;b&gt;x&lt;/b&gt;" in html
