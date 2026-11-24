@@ -64,6 +64,10 @@ main.container > h1 + .lead, main.container > h1 + .small { margin-top: var(--s-
 .nav a:hover { color: var(--ink-blue); border-color: var(--ink-blue); }
 .nav a.active { background: var(--ink-blue); border-color: var(--ink-blue); color: var(--on-accent); }
 
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; font: 400 20px/1 var(--font-text); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; transition: color var(--ease), border-color var(--ease); }
+.theme-toggle:hover { color: var(--ink-blue); border-color: var(--ink-blue); }
+.header-controls { display: flex; align-items: center; gap: var(--s-2); }
+
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; font: 600 16px/1 var(--font-text); border: 1px solid transparent; border-radius: var(--r-md); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color var(--ease), border-color var(--ease), color var(--ease), filter var(--ease); }
 .btn:active { transform: translateY(1px); }
 .btn-primary { background: var(--ink-blue); color: var(--on-accent); }
@@ -159,14 +163,15 @@ details[open] > summary::before { content: "▾"; }
 
 @media (max-width: 480px) {
   .container { padding: 0 var(--s-4); }
-  .header-row { flex-direction: column; align-items: flex-start; padding-top: var(--s-2); }
+  .header-row { flex-wrap: wrap; padding-top: var(--s-2); padding-bottom: var(--s-2); }
+  .header-controls { flex-wrap: wrap; }
   .nav { flex-wrap: wrap; }
   .actions { grid-template-columns: 1fr; }
   h1 { font-size: 28px; }
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #14161D;
     --surface: #1D2029;
     --grid: #1B1E27;
@@ -185,6 +190,26 @@ details[open] > summary::before { content: "▾"; }
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.3);
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --paper: #14161D;
+  --surface: #1D2029;
+  --grid: #1B1E27;
+  --line: #333847;
+  --ink: #E8EAF0;
+  --ink-muted: #A7ADBC;
+  --ink-blue: #8FA5FF;
+  --ink-blue-soft: #232A4D;
+  --known: #5FCB8E;
+  --known-soft: #1B3328;
+  --weak: #FF8F7A;
+  --weak-soft: #3A2420;
+  --mid: #E8A945;
+  --mid-soft: #3A2E1A;
+  --on-accent: #0F1226;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.3);
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
