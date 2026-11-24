@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/results">← К списку</a></p>
+<h1>Билет {{ ticket.number }}. {{ ticket.title }}</h1>
+<p>Раздел: {{ ticket.section_title }}</p>
+<div>{{ ticket.answer_tex }}</div>
+<h2>Карточки</h2>
+{% for c in ticket.cards %}
+<div>
+  <p>{{ c.front_tex }}</p>
+  <details><summary>Показать ответ</summary>{{ c.back_tex }}</details>
+  <p>Отметка: {% if c.known == 1 %}Знаю{% elif c.known == 0 %}Не знаю{% else %}Не отмечено{% endif %}</p>
+  <form method="post" action="/cards/{{ c.id }}">
+    <button type="submit" name="known" value="1">Знаю</button>
+    <button type="submit" name="known" value="0">Не знаю</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}

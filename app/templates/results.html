@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not attempt %}
+<p>Сначала пройди диагностику</p>
+<p><a href="/test">Пройти диагностику</a></p>
+{% else %}
+<h1>Результаты</h1>
+<table>
+  {% for s in scores %}
+  <tr><td>{{ s.title }}</td><td>{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<h2>Что повторять</h2>
+{% if weak %}
+<ul>
+  {% for t in weak %}
+  <li><a href="/tickets/{{ t.number }}">Билет {{ t.number }}. {{ t.title }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Все слабые билеты повторены</p>
+{% endif %}
+<p><a href="/">На главную</a></p>
+{% endif %}
+{% endblock %}
