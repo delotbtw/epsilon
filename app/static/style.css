@@ -240,6 +240,8 @@ details[open] > summary::before { content: "▾"; }
 .mistake-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
 .mistake { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--weak); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: var(--s-4) 20px; display: grid; gap: var(--s-2); overflow-wrap: anywhere; }
 .mistake-q { font-weight: 600; }
+.mistake-explain-body { display: grid; gap: var(--s-2); padding: var(--s-2) 0 var(--s-2) var(--s-4); border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+.mistake-explain-body p { margin: 0; }
 
 .score-big { font-size: 56px; line-height: 1.1; font-family: var(--font-head); font-weight: 700; }
 .score-main { align-items: baseline; }

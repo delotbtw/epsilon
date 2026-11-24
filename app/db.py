@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS questions (
     ticket_id INTEGER NOT NULL REFERENCES tickets(id),
     text_tex TEXT NOT NULL,
     options_json TEXT NOT NULL,
-    correct_index INTEGER NOT NULL
+    correct_index INTEGER NOT NULL,
+    explanation_tex TEXT
 );
 CREATE TABLE IF NOT EXISTS cards (
     id INTEGER PRIMARY KEY,
@@ -67,6 +68,9 @@ def init_db(db_path):
         columns = [r["name"] for r in conn.execute("PRAGMA table_info(attempts)")]
         if "section_id" not in columns:
             conn.execute("ALTER TABLE attempts ADD COLUMN section_id INTEGER")
+        q_columns = [r["name"] for r in conn.execute("PRAGMA table_info(questions)")]
+        if "explanation_tex" not in q_columns:
+            conn.execute("ALTER TABLE questions ADD COLUMN explanation_tex TEXT")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_attempts_sid_section ON attempts(sid, section_id, id)"
         )

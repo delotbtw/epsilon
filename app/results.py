@@ -94,16 +94,21 @@ def weak_tickets(conn, sid, section_id=None):
 
 def mistakes_for_ticket(conn, sid, ticket_id, section_id):
     rows = conn.execute(
-        "SELECT q.text_tex, q.options_json, a.chosen_index "
+        "SELECT q.text_tex, q.options_json, q.correct_index, q.explanation_tex, a.chosen_index "
         "FROM answers a JOIN questions q ON q.id = a.question_id "
         "WHERE a.attempt_id = " + LAST_ATTEMPT_OF_PARAM + " "
         "AND q.ticket_id = ? AND a.is_correct = 0 ORDER BY q.id",
         (sid, section_id, ticket_id),
     ).fetchall()
-    return [
-        {
-            "text_tex": r["text_tex"],
-            "chosen_tex": json.loads(r["options_json"])[r["chosen_index"]],
-        }
-        for r in rows
-    ]
+    result = []
+    for r in rows:
+        options = json.loads(r["options_json"])
+        result.append(
+            {
+                "text_tex": r["text_tex"],
+                "chosen_tex": options[r["chosen_index"]],
+                "correct_tex": options[r["correct_index"]],
+                "explanation_tex": r["explanation_tex"],
+            }
+        )
+    return result

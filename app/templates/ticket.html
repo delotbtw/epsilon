@@ -18,7 +18,9 @@
   <h2>Ошибки в последней проверке</h2>
   <ul class="mistake-list">
     {% for m in ticket.mistakes %}
-    <li class="mistake"><p class="mistake-q">{{ m.text_tex }}</p><p>Твой ответ: {{ m.chosen_tex }} <span class="badge badge-unknown">неверно</span></p></li>
+    <li class="mistake"><p class="mistake-q">{{ m.text_tex }}</p><p>Твой ответ: {{ m.chosen_tex }} <span class="badge badge-unknown">неверно</span></p>
+      <details class="mistake-explain"><summary>Разбор</summary><div class="mistake-explain-body"><p>Верный ответ: {{ m.correct_tex }}</p>{% if m.explanation_tex %}<p>{{ m.explanation_tex }}</p>{% endif %}</div></details>
+    </li>
     {% endfor %}
   </ul>
 </section>

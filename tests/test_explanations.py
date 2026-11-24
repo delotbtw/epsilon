@@ -9,7 +9,7 @@ from app.main import create_app
 from seed import validate
 from tests.helpers import score_vals
 
-EXPLANATION = r"Так как $\frac{n+1}{n} = 1 + \frac{1}{n} \to 1$."
+EXPLANATION = r"Так как $\frac{n+1}{n} = 1 + n^{-1}$ и $n^{-1} \to 0$."
 CORRECT_LABEL = "Верный ответ:"
 
 
@@ -66,7 +66,7 @@ def test_ac15_details_without_explanation_when_field_absent(client, submit_s1):
 def test_ac16_correct_answer_and_explanation_hidden_outside_ticket(client, submit_s1, path):
     submit_s1(client)
     page = client.get(path).text
-    assert "frac{n+1}{n} = 1" not in page
+    assert "1 + n^{-1}" not in page
     assert CORRECT_LABEL not in page
     assert "<details" not in page
 

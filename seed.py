@@ -58,6 +58,8 @@ def validate(data):
             ci = q.get("correct_index")
             if not isinstance(ci, int) or isinstance(ci, bool) or not 0 <= ci < len(options):
                 errors.append(f"{qlabel}: некорректный correct_index {ci}")
+            if "explanation_tex" in q and _blank(q["explanation_tex"]):
+                errors.append(f"{qlabel}: пустое поле explanation_tex")
     if total_questions < 1:
         errors.append("В файле нет ни одного вопроса")
     return errors
@@ -87,10 +89,11 @@ def load(data, db_path):
             for q in t.get("questions", []):
                 question_id += 1
                 conn.execute(
-                    "INSERT INTO questions (id, ticket_id, text_tex, options_json, correct_index) "
-                    "VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO questions (id, ticket_id, text_tex, options_json, correct_index, "
+                    "explanation_tex) VALUES (?, ?, ?, ?, ?, ?)",
                     (question_id, ticket_id, q["text_tex"],
-                     json.dumps(q["options"], ensure_ascii=False), q["correct_index"]),
+                     json.dumps(q["options"], ensure_ascii=False), q["correct_index"],
+                     q.get("explanation_tex")),
                 )
                 counts["questions"] += 1
             for c in t.get("cards", []):

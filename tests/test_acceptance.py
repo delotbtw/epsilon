@@ -214,7 +214,8 @@ def test_ac10_mistakes_block_only_on_wrong_subtopic(client, submit_s1):
     assert "frac{n+1}{n}" in block
     assert "$0$" in block
     assert "неверно" in block
-    assert "$1$" not in block
+    outside = re.sub(r"<details.*?</details>", "", block, flags=re.S)
+    assert "$1$" not in outside
     assert "frac{1}{n}" not in block
     for number in (2, 3):
         other = client.get("/tickets/%d" % number).text

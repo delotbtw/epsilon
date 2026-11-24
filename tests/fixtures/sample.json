@@ -35,7 +35,7 @@
             "$2$"
           ],
           "correct_index": 1,
-          "explanation_tex": "Так как $\\frac{n+1}{n} = 1 + \\frac{1}{n} \\to 1$."
+          "explanation_tex": "Так как $\\frac{n+1}{n} = 1 + n^{-1}$ и $n^{-1} \\to 0$."
         }
       ],
       "cards": [

@@ -125,7 +125,7 @@ attempts(id INTEGER PK, sid TEXT NOT NULL, section_id INTEGER REFERENCES section
 `ticket.mistakes` — `[{text_tex, chosen_tex, correct_tex, explanation_tex|None}]`.
 
 ### Фикстура (§7)
-В `tests/fixtures/sample.json` у q2 добавлено `explanation_tex`: `"Так как $\\frac{n+1}{n} = 1 + \\frac{1}{n} \\to 1$."`; у q3 поля нет.
+В `tests/fixtures/sample.json` у q2 добавлено `explanation_tex`: `"Так как $\\frac{n+1}{n} = 1 + n^{-1}$ и $n^{-1} \\to 0$."`; у q3 поля нет.
 
 ### Критерии приёмки
 | ID | Критерий |
@@ -136,7 +136,7 @@ attempts(id INTEGER PK, sid TEXT NOT NULL, section_id INTEGER REFERENCES section
 | AC-17 | `validate()`: `explanation_tex` = `""`, `"  "` или число → ошибка; поля нет → ок. |
 | AC-18 | БД со схемой v2 (`questions` без `explanation_tex`) → после `create_app` столбец добавлен, после S1 `/tickets/1` → 200 с «Разбор». |
 
-AC-1…AC-13 остаются в силе.
+AC-1…AC-13 остаются в силе; в AC-10 проверка «верного ответа нет» относится к блоку ошибок без `<details>`.
 
 ### Задачи
 | # | Волна | Задача | Агент | Тег |
