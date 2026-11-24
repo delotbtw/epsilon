@@ -106,11 +106,13 @@ def list_questions_by_section(conn):
 
 
 def parse_answers(conn, form):
-    """Return (answers {question_id: index}, all_answered)."""
+    """Return (answers {question_id: index}, all_values_valid); missing answers are skipped."""
     answers = {}
     complete = True
     for r in conn.execute("SELECT id, options_json FROM questions").fetchall():
         raw = form.get("q_%d" % r["id"])
+        if raw is None or raw == "":
+            continue
         try:
             idx = int(raw)
         except (TypeError, ValueError):

@@ -106,13 +106,30 @@ def test_ac5_card_marks_change_weak_list_and_diagnostic_resets(client, submit_sc
     assert "Знаю" in page
 
 
-def test_ac6_incomplete_submit_rejected_without_attempt(client, db_path):
+def test_ac6_empty_submit_rejected_without_attempt(client, db_path):
     before = _count_attempts(db_path)
-    partial = {k: v for k, v in SCENARIO_S.items() if k != "q_4"}
-    r = client.post("/test", data=partial, follow_redirects=False)
+    r = client.post("/test", data={}, follow_redirects=False)
     assert r.status_code == 400
-    assert "Ответь на все вопросы" in r.text
+    assert "Ответь хотя бы на один вопрос" in r.text
     assert _count_attempts(db_path) == before
+
+
+def test_ac6_partial_submit_accepted_and_unanswered_section_dashed(client, db_path):
+    before = _count_attempts(db_path)
+    r = client.post("/test", data={"q_2": "0"}, follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/results"
+    assert _count_attempts(db_path) == before + 1
+
+    page = client.get("/results")
+    assert page.status_code == 200
+    assert "Сначала пройди диагностику" not in page.text
+    assert "0%" in page.text
+    assert "—" in page.text.split("Что повторять")[0]
+    weak = _repeat_section(page.text)
+    assert "/tickets/1" in weak
+    assert "/tickets/2" not in weak
+    assert "/tickets/3" not in weak
 
 
 def test_ac7_unknown_ticket_card_and_bad_known(client):

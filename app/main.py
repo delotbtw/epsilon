@@ -65,8 +65,8 @@ def create_app(db_path):
     async def test_submit(request: Request):
         form = await request.form()
         with db.session(db_path) as conn:
-            answers, complete = db.parse_answers(conn, form)
-            if not complete:
+            answers, valid = db.parse_answers(conn, form)
+            if not valid or not answers:
                 groups = db.list_questions_by_section(conn)
                 return render_test(request, groups, answers, True, status_code=400)
             db.save_attempt(conn, request.state.sid, answers)
