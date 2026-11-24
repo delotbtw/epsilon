@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Результат: {{ section.title }} — Эпсилон{% endblock %}
+{% block content %}
+{% if not attempt %}
+<h1>{{ section.title }}</h1>
+<p class="notice notice-info">Тема ещё не проверена</p>
+<p><a class="btn btn-primary" href="/test/{{ section.id }}">Проверить тему</a></p>
+{% else %}
+<h1>{{ section.title }}</h1>
+{% if percent is none %}{% set tone = 'none' %}{% elif percent < 50 %}{% set tone = 'weak' %}{% elif percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
+<p class="score tone-{{ tone }}"><span class="score-val num">{% if percent is none %}—{% else %}{{ percent }}%{% endif %}</span></p>
+{% if has_prev %}<p class="muted">Прошлая проверка: {% if prev_percent is none %}—{% else %}{{ prev_percent }}%{% endif %}</p>{% endif %}
+<ul class="scores card-box">
+  {% for s in subtopics %}
+  {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
+  <li class="score tone-{{ tone }}">
+    <span class="score-title">№{{ s.number }}. {{ s.title }}</span>
+    <span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+<h2>Что повторять в теме</h2>
+{% if weak %}
+<ul class="ticket-list">
+  {% for t in weak %}
+  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="badge badge-weak num">№ {{ t.number }}</span><span class="ticket-name">№{{ t.number }}. {{ t.title }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="notice notice-ok">Все слабые подтемы повторены</p>
+{% endif %}
+<p>
+  <a class="btn btn-primary" href="/test/{{ section.id }}">Проверить ещё раз</a>
+  <a class="btn btn-ghost" href="/">Все темы</a>
+</p>
+{% endif %}
+{% endblock %}

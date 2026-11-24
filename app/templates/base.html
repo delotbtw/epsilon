@@ -41,8 +41,9 @@
       {% set path = request.url.path %}
       <div class="header-controls">
       <nav class="nav" aria-label="Основная навигация">
-        <a href="/test"{% if path == '/test' %} class="active" aria-current="page"{% endif %}>Диагностика</a>
+        <a href="/"{% if path == '/' %} class="active" aria-current="page"{% endif %}>Темы</a>
         <a href="/results"{% if path == '/results' or path.startswith('/tickets/') %} class="active"{% if path == '/results' %} aria-current="page"{% endif %}{% endif %}>Что повторять</a>
+      {% if books_url %}<a href="{{ books_url }}" target="_blank" rel="noopener">Учебники ↗</a>{% endif %}
       </nav>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Переключить тему" aria-pressed="false">☾</button>
       </div>

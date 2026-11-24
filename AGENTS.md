@@ -23,7 +23,7 @@ docs/                спецификация, пайплайн, журнал р
 ## Команды
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # боевой набор: requirements.txt
 python seed.py                 # создаёт app.db из data/matan.json
 python seed.py --check data/matan.json
 uvicorn app.main:app --reload  # http://127.0.0.1:8000

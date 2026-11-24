@@ -1,14 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Диагностика — Эпсилон{% endblock %}
+{% block title %}Проверка: {{ section.title }} — Эпсилон{% endblock %}
 {% block content %}
-<h1>Диагностика</h1>
-<p class="muted small">{{ groups|map(attribute='questions')|map('length')|sum }} вопросов · около 10 минут</p>
+<h1>Проверка: {{ section.title }}</h1>
 {% if error %}<p class="notice notice-error" role="alert"><strong>Ответь хотя бы на один вопрос</strong></p>{% endif %}
-<form method="post" action="/test">
+{% if total == 0 %}
+<p class="notice notice-info">В этой теме пока нет вопросов</p>
+{% else %}
+<p class="muted small">{{ total|plural('вопрос', 'вопроса', 'вопросов') }}</p>
+<form method="post" action="/test/{{ section.id }}">
   {% set ns = namespace(n=0) %}
   {% for g in groups %}
   <section class="test-section">
-    <h2>{{ g.title }}</h2>
+    <h2>№{{ g.number }}. {{ g.title }}</h2>
     {% for q in g.questions %}
     {% set ns.n = ns.n + 1 %}
     <fieldset class="question">
@@ -23,6 +26,8 @@
     {% endfor %}
   </section>
   {% endfor %}
+  <p class="muted small">Отвечено из {{ total }}</p>
   <button type="submit" class="btn btn-primary btn-block">Завершить</button>
 </form>
+{% endif %}
 {% endblock %}

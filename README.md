@@ -12,7 +12,7 @@
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # боевой набор: requirements.txt
 python seed.py
 uvicorn app.main:app --reload
 ```

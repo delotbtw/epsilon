@@ -3,6 +3,8 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+from app.results import mistakes_for_ticket
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sections (
     id INTEGER PRIMARY KEY,
@@ -32,6 +34,7 @@ CREATE TABLE IF NOT EXISTS cards (
 CREATE TABLE IF NOT EXISTS attempts (
     id INTEGER PRIMARY KEY,
     sid TEXT NOT NULL,
+    section_id INTEGER REFERENCES sections(id),
     created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS answers (
@@ -61,6 +64,9 @@ def init_db(db_path):
     conn = connect(db_path)
     try:
         conn.executescript(SCHEMA)
+        columns = [r["name"] for r in conn.execute("PRAGMA table_info(attempts)")]
+        if "section_id" not in columns:
+            conn.execute("ALTER TABLE attempts ADD COLUMN section_id INTEGER")
         conn.commit()
     finally:
         conn.close()
@@ -99,51 +105,61 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def list_questions_by_section(conn):
+def get_section(conn, section_id):
+    row = conn.execute(
+        "SELECT id, title FROM sections WHERE id = ?", (section_id,)
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def list_questions_by_ticket(conn, section_id):
     rows = conn.execute(
-        "SELECT s.id AS section_id, s.title AS section_title, q.id, q.text_tex, q.options_json "
+        "SELECT t.number, t.title AS ticket_title, q.id, q.text_tex, q.options_json "
         "FROM questions q JOIN tickets t ON t.id = q.ticket_id "
-        "JOIN sections s ON s.id = t.section_id "
-        "ORDER BY s.position, s.id, t.number, q.id"
+        "WHERE t.section_id = ? ORDER BY t.number, q.id",
+        (section_id,),
     ).fetchall()
     groups = []
     for r in rows:
-        if not groups or groups[-1]["id"] != r["section_id"]:
-            groups.append({"id": r["section_id"], "title": r["section_title"], "questions": []})
+        if not groups or groups[-1]["number"] != r["number"]:
+            groups.append(
+                {"number": r["number"], "title": r["ticket_title"], "questions": []}
+            )
         groups[-1]["questions"].append(
             {"id": r["id"], "text_tex": r["text_tex"], "options": json.loads(r["options_json"])}
         )
     return groups
 
 
-def parse_answers(conn, form):
-    """Return (answers {question_id: index}, all_values_valid); missing answers are skipped."""
+def parse_answers(conn, section_id, form):
     answers = {}
-    complete = True
-    for r in conn.execute("SELECT id, options_json FROM questions").fetchall():
+    rows = conn.execute(
+        "SELECT q.id, q.options_json FROM questions q JOIN tickets t ON t.id = q.ticket_id "
+        "WHERE t.section_id = ?",
+        (section_id,),
+    ).fetchall()
+    for r in rows:
         raw = form.get("q_%d" % r["id"])
-        if raw is None or raw == "":
+        if raw is None:
             continue
         try:
             idx = int(raw)
         except (TypeError, ValueError):
-            complete = False
             continue
         if 0 <= idx < len(json.loads(r["options_json"])):
             answers[r["id"]] = idx
-        else:
-            complete = False
-    return answers, complete
+    return answers
 
 
-def save_attempt(conn, sid, answers):
+def save_attempt(conn, sid, section_id, answers):
     correct = {
         r["id"]: r["correct_index"]
         for r in conn.execute("SELECT id, correct_index FROM questions").fetchall()
     }
     try:
         cur = conn.execute(
-            "INSERT INTO attempts (sid, created_at) VALUES (?, ?)", (sid, _now())
+            "INSERT INTO attempts (sid, section_id, created_at) VALUES (?, ?, ?)",
+            (sid, section_id, _now()),
         )
         attempt_id = cur.lastrowid
         conn.executemany(
@@ -154,54 +170,17 @@ def save_attempt(conn, sid, answers):
                 for qid, idx in answers.items()
             ],
         )
-        conn.execute("DELETE FROM card_marks WHERE sid = ?", (sid,))
+        conn.execute(
+            "DELETE FROM card_marks WHERE sid = ? AND card_id IN "
+            "(SELECT c.id FROM cards c JOIN tickets t ON t.id = c.ticket_id "
+            " WHERE t.section_id = ?)",
+            (sid, section_id),
+        )
         conn.commit()
     except Exception:
         conn.rollback()
         raise
     return attempt_id
-
-
-def latest_attempt(conn, sid):
-    row = conn.execute(
-        "SELECT id, created_at FROM attempts WHERE sid = ? ORDER BY id DESC LIMIT 1", (sid,)
-    ).fetchone()
-    return dict(row) if row else None
-
-
-def section_scores(conn, attempt_id):
-    rows = conn.execute(
-        "SELECT s.id, s.title, COUNT(a.question_id) AS total, "
-        "COALESCE(SUM(a.is_correct), 0) AS correct "
-        "FROM sections s "
-        "LEFT JOIN tickets t ON t.section_id = s.id "
-        "LEFT JOIN questions q ON q.ticket_id = t.id "
-        "LEFT JOIN answers a ON a.question_id = q.id AND a.attempt_id = ? "
-        "GROUP BY s.id ORDER BY s.position, s.id",
-        (attempt_id,),
-    ).fetchall()
-    return [
-        {
-            "id": r["id"],
-            "title": r["title"],
-            "percent": round(100 * r["correct"] / r["total"]) if r["total"] else None,
-        }
-        for r in rows
-    ]
-
-
-def weak_tickets(conn, sid, attempt_id):
-    rows = conn.execute(
-        "SELECT t.number, t.title FROM tickets t JOIN sections s ON s.id = t.section_id "
-        "WHERE EXISTS (SELECT 1 FROM answers a JOIN questions q ON q.id = a.question_id "
-        "              WHERE a.attempt_id = ? AND q.ticket_id = t.id AND a.is_correct = 0) "
-        "AND EXISTS (SELECT 1 FROM cards c WHERE c.ticket_id = t.id AND NOT EXISTS "
-        "            (SELECT 1 FROM card_marks m "
-        "             WHERE m.sid = ? AND m.card_id = c.id AND m.known = 1)) "
-        "ORDER BY s.position, t.number",
-        (attempt_id, sid),
-    ).fetchall()
-    return [dict(r) for r in rows]
 
 
 def split_answer(text):
@@ -224,7 +203,8 @@ def split_answer(text):
 
 def get_ticket(conn, number, sid):
     t = conn.execute(
-        "SELECT t.id, t.number, t.title, t.answer_tex, s.title AS section_title "
+        "SELECT t.id, t.number, t.title, t.answer_tex, t.section_id, "
+        "s.title AS section_title "
         "FROM tickets t JOIN sections s ON s.id = t.section_id WHERE t.number = ?",
         (number,),
     ).fetchone()
@@ -239,11 +219,11 @@ def get_ticket(conn, number, sid):
         (sid, ticket["id"]),
     ).fetchall()
     ticket["cards"] = [dict(c) for c in cards]
+    ticket["mistakes"] = mistakes_for_ticket(conn, sid, ticket["id"], ticket["section_id"])
     return ticket
 
 
 def set_card_mark(conn, sid, card_id, known):
-    """Upsert a mark; return ticket number of the card, or None if card is unknown."""
     row = conn.execute(
         "SELECT t.number FROM cards c JOIN tickets t ON t.id = c.ticket_id WHERE c.id = ?",
         (card_id,),

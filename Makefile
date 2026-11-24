@@ -16,7 +16,7 @@ restart:
 	docker compose restart
 
 test:
-	docker compose run --rm -v $(CURDIR)/tests:/srv/app/tests:ro -e EPSILON_DB=/tmp/test.db app pytest -q -p no:cacheprovider
+	docker compose run --rm -v $(CURDIR)/tests:/srv/app/tests:ro -v $(CURDIR)/requirements-dev.txt:/srv/app/requirements-dev.txt:ro -e EPSILON_DB=/tmp/test.db -e PIP_NO_CACHE_DIR=1 -e PIP_ROOT_USER_ACTION=ignore app sh -c "pip install --user -q -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider"
 
 shell:
 	docker compose exec app sh

@@ -6,12 +6,35 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import db
+from app import db, results
 
 BASE_DIR = Path(__file__).parent
-templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 COOKIE_MAX_AGE = 365 * 24 * 3600
+DEFAULT_BOOKS_URL = "https://drive.google.com/drive/folders/1ebm7EMnJJaS1R6wVIRDEeIuCDNpHjhzH"
+ERROR_MESSAGES = {404: "Не найдено", 403: "Запрещено"}
+
+
+def plural(n, one, few, many):
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        form = one
+    elif 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        form = few
+    else:
+        form = many
+    return "%d %s" % (n, form)
+
+
+def _books_context(request):
+    return {"books_url": os.environ.get("EPSILON_BOOKS_URL", DEFAULT_BOOKS_URL)}
+
+
+templates = Jinja2Templates(
+    directory=str(BASE_DIR / "templates"), context_processors=[_books_context]
+)
+templates.env.filters["plural"] = plural
 
 
 def _set_sid(response, sid):
@@ -20,10 +43,31 @@ def _set_sid(response, sid):
     )
 
 
+def _error_page(request, status_code):
+    message = ERROR_MESSAGES.get(status_code, "Некорректный запрос")
+    return templates.TemplateResponse(
+        request=request,
+        name="error.html",
+        context={"status_code": status_code, "message": message},
+        status_code=status_code,
+    )
+
+
+def _foreign_origin(request):
+    origin = request.headers.get("origin")
+    if request.method != "POST" or origin is None:
+        return False
+    return origin != "%s://%s" % (request.url.scheme, request.url.netloc)
+
+
 def create_app(db_path):
     db.init_db(db_path)
     app = FastAPI()
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        return _error_page(request, exc.status_code)
 
     @app.middleware("http")
     async def sid_middleware(request: Request, call_next):
@@ -32,18 +76,28 @@ def create_app(db_path):
         if is_new:
             sid = uuid.uuid4().hex
         request.state.sid = sid
-        response = await call_next(request)
+        if _foreign_origin(request):
+            response = _error_page(request, 403)
+        else:
+            response = await call_next(request)
         if is_new and not any(
             h.startswith("sid=") for h in response.headers.getlist("set-cookie")
         ):
             _set_sid(response, sid)
         return response
 
-    def render_test(request, groups, selected, error, status_code=200):
+    def render_test(request, section, groups, selected, error, status_code=200):
+        total = sum(len(g["questions"]) for g in groups)
         return templates.TemplateResponse(
             request=request,
             name="test.html",
-            context={"groups": groups, "selected": selected, "error": error},
+            context={
+                "section": section,
+                "groups": groups,
+                "selected": selected,
+                "error": error,
+                "total": total,
+            },
             status_code=status_code,
         )
 
@@ -51,40 +105,81 @@ def create_app(db_path):
     async def index(request: Request):
         with db.session(db_path) as conn:
             sections = db.list_sections_with_counts(conn)
+            status = {t["id"]: t for t in results.topic_statuses(conn, request.state.sid)}
+        for s in sections:
+            s["percent"] = status[s["id"]]["percent"]
+            s["checked"] = status[s["id"]]["checked"]
         return templates.TemplateResponse(
             request=request, name="index.html", context={"sections": sections}
         )
 
-    @app.get("/test", response_class=HTMLResponse)
-    async def test_page(request: Request):
-        with db.session(db_path) as conn:
-            groups = db.list_questions_by_section(conn)
-        return render_test(request, groups, {}, False)
+    @app.get("/test")
+    async def test_root():
+        return RedirectResponse("/", status_code=303)
 
-    @app.post("/test", response_class=HTMLResponse)
-    async def test_submit(request: Request):
+    @app.get("/test/{section_id}", response_class=HTMLResponse)
+    async def test_page(request: Request, section_id: int):
+        with db.session(db_path) as conn:
+            section = db.get_section(conn, section_id)
+            if section is None:
+                raise HTTPException(status_code=404)
+            groups = db.list_questions_by_ticket(conn, section_id)
+        return render_test(request, section, groups, {}, False)
+
+    @app.post("/test/{section_id}", response_class=HTMLResponse)
+    async def test_submit(request: Request, section_id: int):
         form = await request.form()
         with db.session(db_path) as conn:
-            answers, valid = db.parse_answers(conn, form)
-            if not valid or not answers:
-                groups = db.list_questions_by_section(conn)
-                return render_test(request, groups, answers, True, status_code=400)
-            db.save_attempt(conn, request.state.sid, answers)
-        return RedirectResponse("/results", status_code=303)
+            section = db.get_section(conn, section_id)
+            if section is None:
+                raise HTTPException(status_code=404)
+            answers = db.parse_answers(conn, section_id, form)
+            if not answers:
+                groups = db.list_questions_by_ticket(conn, section_id)
+                return render_test(request, section, groups, {}, True, status_code=400)
+            db.save_attempt(conn, request.state.sid, section_id, answers)
+        return RedirectResponse("/results/%d" % section_id, status_code=303)
 
     @app.get("/results", response_class=HTMLResponse)
-    async def results(request: Request):
+    async def summary(request: Request):
         sid = request.state.sid
         with db.session(db_path) as conn:
-            attempt = db.latest_attempt(conn, sid)
-            scores = weak = None
-            if attempt:
-                scores = db.section_scores(conn, attempt["id"])
-                weak = db.weak_tickets(conn, sid, attempt["id"])
+            has_attempts = results.has_attempts(conn, sid)
+            topics = results.topic_statuses(conn, sid) if has_attempts else []
+            weak = results.weak_tickets(conn, sid) if has_attempts else []
         return templates.TemplateResponse(
             request=request,
             name="results.html",
-            context={"attempt": attempt, "scores": scores, "weak": weak},
+            context={"has_attempts": has_attempts, "topics": topics, "weak": weak},
+        )
+
+    @app.get("/results/{section_id}", response_class=HTMLResponse)
+    async def topic_results(request: Request, section_id: int):
+        sid = request.state.sid
+        with db.session(db_path) as conn:
+            section = db.get_section(conn, section_id)
+            if section is None:
+                raise HTTPException(status_code=404)
+            ids = results.section_attempt_ids(conn, sid, section_id)
+            context = {
+                "section": section,
+                "attempt": None,
+                "percent": None,
+                "has_prev": False,
+                "prev_percent": None,
+                "subtopics": [],
+                "weak": [],
+            }
+            if ids:
+                context["attempt"] = {"id": ids[0]}
+                context["percent"] = results.attempt_percent(conn, ids[0])
+                context["subtopics"] = results.subtopic_percents(conn, section_id, ids[0])
+                context["weak"] = results.weak_tickets(conn, sid, section_id)
+                if len(ids) > 1:
+                    context["has_prev"] = True
+                    context["prev_percent"] = results.attempt_percent(conn, ids[1])
+        return templates.TemplateResponse(
+            request=request, name="topic_results.html", context=context
         )
 
     @app.get("/tickets/{number}", response_class=HTMLResponse)
@@ -92,19 +187,19 @@ def create_app(db_path):
         with db.session(db_path) as conn:
             ticket = db.get_ticket(conn, number, request.state.sid)
         if ticket is None:
-            raise HTTPException(status_code=404, detail="Билет не найден")
+            raise HTTPException(status_code=404)
         return templates.TemplateResponse(
             request=request, name="ticket.html", context={"ticket": ticket}
         )
 
     @app.post("/cards/{card_id}")
-    async def mark_card(request: Request, card_id: int, known: str = Form(...)):
+    async def mark_card(request: Request, card_id: int, known: str = Form("")):
         if known not in ("0", "1"):
-            raise HTTPException(status_code=400, detail="known must be 0 or 1")
+            raise HTTPException(status_code=400)
         with db.session(db_path) as conn:
             number = db.set_card_mark(conn, request.state.sid, card_id, int(known))
         if number is None:
-            raise HTTPException(status_code=404, detail="Карточка не найдена")
+            raise HTTPException(status_code=404)
         return RedirectResponse("/tickets/%d" % number, status_code=303)
 
     @app.post("/reset")

@@ -8,20 +8,27 @@
 </div>
 <h1>Найди, где не хватает эпсилон</h1>
 <div class="actions">
-  <a class="btn btn-primary" href="/test">Пройти диагностику</a>
   <a class="btn btn-secondary" href="/results">Что повторять</a>
 </div>
 <ul class="section-list">
   {% for s in sections %}
+  {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
   <li class="card-box">
     <details class="section-details">
-      <summary><span class="section-title">{{ s.title }}</span><span class="muted num">вопросов: {{ s.tickets_count }}</span></summary>
+      <summary><span class="section-title">{{ s.title }}</span><span class="muted num">{{ s.tickets_count|plural('подтема', 'подтемы', 'подтем') }}</span></summary>
       <ul class="section-tickets">
         {% for t in s.tickets|default([]) %}
         <li><a href="/tickets/{{ t.number }}">№{{ t.number }}. {{ t.title }}</a></li>
         {% endfor %}
       </ul>
     </details>
+    <div class="score tone-{{ tone }}">
+      {% if s.checked %}<span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>{% else %}<span class="badge badge-none">Не проверена</span>{% endif %}
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="/test/{{ s.id }}">Проверить тему</a>
+      {% if s.checked %}<a class="btn btn-ghost" href="/results/{{ s.id }}">Результат</a>{% endif %}
+    </div>
   </li>
   {% endfor %}
 </ul>

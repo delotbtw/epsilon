@@ -1,18 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Результаты — Эпсилон{% endblock %}
 {% block content %}
-{% if not attempt %}
-<p class="notice notice-info">Сначала пройди диагностику</p>
-<p><a class="btn btn-primary" href="/test">Пройти диагностику</a></p>
+{% if not has_attempts %}
+<p class="notice notice-info">Сначала проверь хотя бы одну тему</p>
+<p><a class="btn btn-primary" href="/">На главную</a></p>
 {% else %}
-<h1>Результат</h1>
+<h1>Результаты</h1>
 <ul class="scores card-box">
-  {% for s in scores %}
+  {% for s in topics %}
   {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
   <li class="score tone-{{ tone }}">
     <span class="score-title">{{ s.title }}</span>
     <span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>
     {% if s.percent is not none %}<div class="bar"><div class="bar-fill" style="width: {{ s.percent }}%"></div></div>{% endif %}
+    {% if not s.checked %}<a href="/test/{{ s.id }}">Проверить</a>{% endif %}
   </li>
   {% endfor %}
 </ul>
@@ -20,11 +21,11 @@
 {% if weak %}
 <ul class="ticket-list">
   {% for t in weak %}
-  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="badge badge-weak num">№ {{ t.number }}</span><span class="ticket-name">Вопрос {{ t.number }}. {{ t.title }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="badge badge-weak num">№ {{ t.number }}</span><span class="ticket-name">№{{ t.number }}. {{ t.title }} <span class="muted">{{ t.section_title }}</span></span><span class="arrow" aria-hidden="true">→</span></a></li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="notice notice-ok">Все слабые вопросы повторены</p>
+<p class="notice notice-ok">Все слабые подтемы повторены</p>
 {% endif %}
 <p><a class="btn btn-ghost" href="/">На главную</a></p>
 {% endif %}
