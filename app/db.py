@@ -67,6 +67,9 @@ def init_db(db_path):
         columns = [r["name"] for r in conn.execute("PRAGMA table_info(attempts)")]
         if "section_id" not in columns:
             conn.execute("ALTER TABLE attempts ADD COLUMN section_id INTEGER")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_attempts_sid_section ON attempts(sid, section_id, id)"
+        )
         conn.commit()
     finally:
         conn.close()

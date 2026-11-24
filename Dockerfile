@@ -19,5 +19,4 @@ USER appuser
 
 EXPOSE 8000
 
-# seed.py wipes the DB on every run, so seed only when the DB file is absent
 CMD ["sh", "-c", "[ -f \"$EPSILON_DB\" ] || python seed.py --db \"$EPSILON_DB\"; exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]

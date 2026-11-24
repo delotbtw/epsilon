@@ -1,7 +1,7 @@
-.PHONY: up down logs restart test shell clean help
+.PHONY: up down logs restart test shell clean reseed help
 
 help:
-	@echo "make up|down|logs|restart|test|shell|clean"
+	@echo "make up|down|logs|restart|test|shell|clean|reseed"
 
 up:
 	docker compose up -d --build
@@ -23,3 +23,7 @@ shell:
 
 clean:
 	docker compose down -v
+
+reseed:
+	docker compose run --rm --build app sh -c 'python seed.py --db "$$EPSILON_DB"'
+	docker compose restart
