@@ -1,0 +1,120 @@
+{
+  "sections": [
+    {
+      "id": 1,
+      "title": "Пределы",
+      "position": 1
+    },
+    {
+      "id": 2,
+      "title": "Производная",
+      "position": 2
+    }
+  ],
+  "tickets": [
+    {
+      "number": 1,
+      "section_id": 1,
+      "title": "Предел последовательности",
+      "answer_tex": "Число $a$ называется пределом последовательности $x_n$, если $x_n \\to a$ при $n \\to \\infty$.",
+      "questions": [
+        {
+          "text_tex": "Чему равен $\\lim_{n\\to\\infty} \\frac{1}{n}$?",
+          "options": [
+            "$0$",
+            "$1$",
+            "$\\infty$"
+          ],
+          "correct_index": 0
+        },
+        {
+          "text_tex": "Чему равен $\\lim_{n\\to\\infty} \\frac{n+1}{n}$?",
+          "options": [
+            "$0$",
+            "$1$",
+            "$\\infty$"
+          ],
+          "correct_index": 1
+        }
+      ],
+      "cards": [
+        {
+          "front_tex": "Определение предела последовательности",
+          "back_tex": "$\\forall \\varepsilon>0\\ \\exists N\\ \\forall n>N:\\ |x_n-a|<\\varepsilon$"
+        },
+        {
+          "front_tex": "Единственность предела",
+          "back_tex": "Сходящаяся последовательность имеет ровно один предел."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "section_id": 1,
+      "title": "Замечательные пределы",
+      "answer_tex": "Первый замечательный предел: $\\lim_{x\\to0}\\frac{\\sin x}{x}=1$.",
+      "questions": [
+        {
+          "text_tex": "Чему равен $\\lim_{x\\to0}\\frac{\\sin x}{x}$?",
+          "options": [
+            "$0$",
+            "$1$",
+            "$\\infty$"
+          ],
+          "correct_index": 1
+        },
+        {
+          "text_tex": "Чему равен $\\lim_{n\\to\\infty}\\left(1+\\frac1n\\right)^n$?",
+          "options": [
+            "$1$",
+            "$e$",
+            "$0$"
+          ],
+          "correct_index": 1
+        }
+      ],
+      "cards": [
+        {
+          "front_tex": "Первый замечательный предел",
+          "back_tex": "$\\lim_{x\\to0}\\frac{\\sin x}{x}=1$"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "section_id": 2,
+      "title": "Теорема Ролля",
+      "answer_tex": "Если $f$ непрерывна на $[a,b]$, дифференцируема на $(a,b)$ и $f(a)=f(b)$, то $\\exists c\\in(a,b):\\ f'(c)=0$.",
+      "questions": [
+        {
+          "text_tex": "Чему равна производная $(x^2)'$?",
+          "options": [
+            "$2x$",
+            "$x$",
+            "$x^2$"
+          ],
+          "correct_index": 0
+        },
+        {
+          "text_tex": "Чему равна производная $(\\sin x)'$?",
+          "options": [
+            "$\\cos x$",
+            "$-\\cos x$",
+            "$\\sin x$"
+          ],
+          "correct_index": 0
+        }
+      ],
+      "cards": [
+        {
+          "front_tex": "Определение производной",
+          "back_tex": "$f'(x_0)=\\lim_{h\\to0}\\frac{f(x_0+h)-f(x_0)}{h}$"
+        },
+        {
+          "front_tex": "Теорема Ролля",
+          "back_tex": "Найдётся $c\\in(a,b)$, для которого $f'(c)=0$."
+        }
+      ]
+    }
+  ]
+}

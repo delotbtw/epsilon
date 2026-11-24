@@ -1,0 +1,98 @@
+{
+  "sections": [
+    {
+      "id": 1,
+      "title": "Пределы",
+      "position": 1
+    },
+    {
+      "id": 2,
+      "title": "Производная",
+      "position": 2
+    }
+  ],
+  "tickets": [
+    {
+      "number": 1,
+      "section_id": 1,
+      "title": "Предел последовательности",
+      "answer_tex": "Предел $\\lim_{n\\to\\infty} x_n = a$.",
+      "questions": [
+        {
+          "text_tex": "Чему равен $\\lim_{n\\to\\infty} \\frac{1}{n}$?",
+          "options": [
+            "$0$",
+            "$1$",
+            "$2$"
+          ],
+          "correct_index": 0
+        },
+        {
+          "text_tex": "Чему равен $\\lim_{n\\to\\infty} \\frac{n+1}{n}$?",
+          "options": [
+            "$0$",
+            "$1$",
+            "$2$"
+          ],
+          "correct_index": 1
+        }
+      ],
+      "cards": [
+        {
+          "front_tex": "Определение $\\lim x_n=a$",
+          "back_tex": "$\\forall\\varepsilon>0\\ \\exists N: |x_n-a|<\\varepsilon$"
+        },
+        {
+          "front_tex": "Предел константы $c$",
+          "back_tex": "$\\lim c = c$"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "section_id": 1,
+      "title": "Замечательные пределы",
+      "answer_tex": "$\\lim_{x\\to0}\\frac{\\sin x}{x}=1$.",
+      "questions": [
+        {
+          "text_tex": "Чему равен $\\lim_{x\\to0}(x+2)$?",
+          "options": [
+            "$0$",
+            "$1$",
+            "$2$"
+          ],
+          "correct_index": 2
+        }
+      ],
+      "cards": [
+        {
+          "front_tex": "Первый замечательный предел",
+          "back_tex": "$\\lim_{x\\to0}\\frac{\\sin x}{x}=1$"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "section_id": 2,
+      "title": "Теорема Ролля",
+      "answer_tex": "Если $f(a)=f(b)$, то $f'(c)=0$ для некоторого $c$.",
+      "questions": [
+        {
+          "text_tex": "Чему равна $(x^2)'$ при $x=0$?",
+          "options": [
+            "$0$",
+            "$1$",
+            "$2$"
+          ],
+          "correct_index": 0
+        }
+      ],
+      "cards": [
+        {
+          "front_tex": "Теорема Ролля",
+          "back_tex": "$\\exists c: f'(c)=0$"
+        }
+      ]
+    }
+  ]
+}
