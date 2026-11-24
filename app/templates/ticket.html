@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Билет {{ ticket.number }} — Эпсилон{% endblock %}
 {% block content %}
-<p class="back"><a href="/results">← К списку</a></p>
+<p class="back"><a href="/">← К списку</a></p>
 <h1>Билет {{ ticket.number }}. {{ ticket.title }}</h1>
 <p class="muted small">Раздел: {{ ticket.section_title }}</p>
 <div class="answer">{{ ticket.answer_tex }}</div>
