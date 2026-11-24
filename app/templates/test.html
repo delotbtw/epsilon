@@ -7,7 +7,7 @@
 <p class="notice notice-info">В этой теме пока нет вопросов</p>
 {% else %}
 <p class="muted small">{{ total|plural('вопрос', 'вопроса', 'вопросов') }}</p>
-<form method="post" action="/test/{{ section.id }}">
+<form method="post" class="test-form" action="/test/{{ section.id }}">
   {% set ns = namespace(n=0) %}
   {% for g in groups %}
   <section class="test-section">
@@ -26,8 +26,10 @@
     {% endfor %}
   </section>
   {% endfor %}
-  <p class="muted small">Отвечено из {{ total }}</p>
-  <button type="submit" class="btn btn-primary btn-block">Завершить</button>
+  <div class="submit-bar">
+    <p class="progress" role="status">Отвечено <span class="answered"></span> из {{ total }}</p>
+    <button type="submit" class="btn btn-primary">Завершить</button>
+  </div>
 </form>
 {% endif %}
 {% endblock %}

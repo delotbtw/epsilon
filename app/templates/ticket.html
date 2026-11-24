@@ -14,12 +14,14 @@
   {% endfor %}
 </div>
 {% if ticket.mistakes %}
-<h2>Ошибки в последней проверке</h2>
-<ul class="mistakes">
-  {% for m in ticket.mistakes %}
-  <li><p>{{ m.text_tex }}</p><p>Твой ответ: {{ m.chosen_tex }} <span class="badge badge-unknown">неверно</span></p></li>
-  {% endfor %}
-</ul>
+<section class="mistakes">
+  <h2>Ошибки в последней проверке</h2>
+  <ul class="mistake-list">
+    {% for m in ticket.mistakes %}
+    <li class="mistake"><p class="mistake-q">{{ m.text_tex }}</p><p>Твой ответ: {{ m.chosen_tex }} <span class="badge badge-unknown">неверно</span></p></li>
+    {% endfor %}
+  </ul>
+</section>
 {% endif %}
 <h2>Карточки</h2>
 {% for c in ticket.cards %}

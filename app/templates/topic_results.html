@@ -8,14 +8,17 @@
 {% else %}
 <h1>{{ section.title }}</h1>
 {% if percent is none %}{% set tone = 'none' %}{% elif percent < 50 %}{% set tone = 'weak' %}{% elif percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
-<p class="score tone-{{ tone }}"><span class="score-val num">{% if percent is none %}—{% else %}{{ percent }}%{% endif %}</span></p>
-{% if has_prev %}<p class="muted">Прошлая проверка: {% if prev_percent is none %}—{% else %}{{ prev_percent }}%{% endif %}</p>{% endif %}
+<p class="score score-main tone-{{ tone }}"><span class="score-val score-big num">{% if percent is none %}—{% else %}{{ percent }}%{% endif %}</span></p>
+{% if has_prev %}<p class="muted">Прошлая проверка: {% if prev_percent is none %}—{% else %}{{ prev_percent }}%{% endif %}
+  {% if percent is not none and prev_percent is not none %}{% set d = percent - prev_percent %}
+  {% if d > 0 %}<span class="delta delta-up num">↑ +{{ d }} п.п.</span>{% elif d < 0 %}<span class="delta delta-down num">↓ −{{ -d }} п.п.</span>{% else %}<span class="delta num">→ без изменений</span>{% endif %}{% endif %}</p>{% endif %}
 <ul class="scores card-box">
   {% for s in subtopics %}
   {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
   <li class="score tone-{{ tone }}">
     <span class="score-title">№{{ s.number }}. {{ s.title }}</span>
     <span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>
+    {% if s.percent is not none %}<div class="bar"><div class="bar-fill" style="width: {{ s.percent }}%"></div></div>{% endif %}
   </li>
   {% endfor %}
 </ul>
