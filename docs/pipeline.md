@@ -265,3 +265,36 @@ F1: вёрстка по docs/spec.md v2 §5, §5a, §9a и docs/brandbook.md. Ф
 Главная: карточки тем со статусом и кнопкой «Проверить тему». Проверка темы: группы по подтемам, строка «Отвечено X из N» на CSS-счётчиках по :checked (без JS). Сводка и результат темы, блок «Ошибки в последней проверке», error.html, шапка «Темы / Что повторять / Учебники ↗», бейдж «Не отмечено» цветом --ink.
 Без |safe, без нового JS. Тесты не меняй. Отчёт ≤ 15 строк, pytest -q зелёный.
 ```
+
+---
+## v2.1. Разбор ошибок (spec §10)
+Порядок: W12 (T2) и C2 параллельно → W13 (B3, F2 параллельно) → W14 (R2). Все субагенты на Sonnet (решение пользователя: экономия лимитов).
+
+| Шаг | Субагент | Задача §10 | Коммит |
+| --- | --- | --- | --- |
+| W12 | `tester` | T2 | `test: mistake explanation AC-14..AC-18` |
+| C2 | general-purpose ×3 (авторы) → ×2 (проверка) | C2 | `feat: question explanations` |
+| W13 | `python-developer`, `frontend-developer-lite` | B3, F2 | `feat: mistake explanation` |
+| W14 | `code-reviewer` | R2 | `docs: code review 3` |
+
+### W12. Тесты v2.1
+```text
+Добавь тесты AC-14…AC-18 из docs/spec.md §10 в tests/test_acceptance.py, поправь tests/fixtures/sample.json по §10 «Фикстура».
+Читай только docs/spec.md §7 и §10, tests/, app/main.py (сигнатура create_app), seed.py (validate). Блок ошибок — внутри section.mistakes, проверяй элементы, а не слово на странице.
+Код приложения не трогай. Новые тесты красные по нужной причине, AC-1…AC-13 зелёные.
+Отчёт ≤ 15 строк: файлы, вывод pytest -q, какие AC красные и почему.
+```
+
+### W13. Backend и шаблон v2.1
+```text
+B3: реализуй docs/spec.md §10 (контент, хранилище, контекст ticket.mistakes) в seed.py и app/db.py. Миграция — по образцу attempts.section_id. Шаблоны и тесты не трогай.
+Отчёт ≤ 15 строк, pytest -q (зелёные все, кроме AC-14, AC-15, AC-18, если они зависят от шаблона).
+```
+```text
+F2 (lite): в app/templates/ticket.html под каждой ошибкой — <details> без open, <summary>Разбор</summary>, «Верный ответ:» + mistake.correct_tex, затем mistake.explanation_tex, если есть (§10, контракт ticket.mistakes). Стиль в app/static/style.css по docs/brandbook.md, файл ≤ 300 строк. Без |safe и JS. Тесты не трогай. Отчёт ≤ 10 строк.
+```
+
+### W14. Ревью 3
+```text
+Ревью диффа v2.1 (spec §10). Читай AGENTS.md, docs/spec.md §10, git diff <база>..HEAD -- app seed.py tests. Read-only, отчёт по шаблону docs/reviews/review-2.md, ≤ 40 строк.
+```

@@ -32,6 +32,10 @@
 | W8 | `python-developer` + `python-developer-lite` | B1 и B2 параллельно |
 | W9 | `frontend-developer` | по брендбуку |
 | W10 | `code-reviewer`, `model: opus` | ревью 2 |
+| W12 | `tester` | spec v2.1 §10, AC-14…AC-18, model: sonnet |
+| C2 | general-purpose | объяснения к вопросам, model: sonnet |
+| W13 | `python-developer` + `frontend-developer-lite` | B3 и F2 параллельно, model: sonnet |
+| W14 | `code-reviewer` | ревью 3, model: sonnet |
 
 `solution-architect` и `team-lead` не нужны: архитектура и план зафиксированы в docs/spec.md и docs/pipeline.md.
 Решение не покрыто spec.md → остановиться, дать пользователю 2–3 варианта с рекомендацией.
