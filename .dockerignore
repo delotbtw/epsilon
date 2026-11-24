@@ -4,3 +4,9 @@ __pycache__
 .pytest_cache
 app.db
 tests
+data/photos
+docs
+.claude
+*.docx
+.DS_Store
+.env
