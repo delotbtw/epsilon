@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      EPSILON_DB: /data/app.db
+    volumes:
+      - epsilon_data:/data
+    restart: unless-stopped
+
+volumes:
+  epsilon_data:
