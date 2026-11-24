@@ -1,7 +1,7 @@
 # AGENTS.md — правила для ИИ-агентов проекта «Эпсилон»
 
 «Эпсилон» — веб-сервис, который за 10 минут находит билеты по матанализу, которые студент знает плохо.
-Единственный источник требований — [docs/spec.md](docs/spec.md). Порядок работ и промпты — [docs/pipeline.md](docs/pipeline.md).
+Единственный источник требований — [docs/spec.md](docs/spec.md). Внешний вид — [docs/brandbook.md](docs/brandbook.md). Порядок работ и промпты — [docs/pipeline.md](docs/pipeline.md).
 
 ## Стек (не менять без решения команды)
 - Python 3.12, FastAPI, Jinja2, стандартный `sqlite3` (без ORM), KaTeX с CDN.
