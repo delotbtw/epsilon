@@ -5,15 +5,37 @@ import sqlite3
 import subprocess
 import sys
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
 from seed import validate
-from tests.conftest import ROOT, SCENARIO_S
+from tests.conftest import ROOT, S1_FIXED
+
+NO_ATTEMPTS = "Сначала проверь хотя бы одну тему"
+NOT_CHECKED = "Тема ещё не проверена"
+ALL_REPEATED = "Все слабые подтемы повторены"
 
 
-def _repeat_section(html):
-    return html[html.index("Что повторять"):]
+def _score_vals(html):
+    found = re.findall(r'class="[^"]*\bscore-val\b[^"]*"[^>]*>\s*(.*?)\s*<', html, re.S)
+    return [v.strip() for v in found]
+
+
+def _score_after(html, label):
+    start = html.index(label)
+    m = re.search(r'class="[^"]*\bscore-val\b[^"]*"[^>]*>\s*(.*?)\s*<', html[start:], re.S)
+    assert m, "no score-val after " + label
+    return m.group(1).strip()
+
+
+def _weak_numbers(html, heading="Что повторять"):
+    section = html[html.rindex(heading):]
+    return sorted({int(n) for n in re.findall(r'href="/tickets/(\d+)"', section)})
+
+
+def _h2(html):
+    return [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<h2[^>]*>(.*?)</h2>", html, re.S)]
 
 
 def _count_attempts(db_path):
@@ -24,139 +46,157 @@ def _count_attempts(db_path):
         con.close()
 
 
-def test_ac1_index_shows_sections(client):
+def _marks(db_path):
+    con = sqlite3.connect(db_path)
+    try:
+        return dict(con.execute("SELECT card_id, known FROM card_marks").fetchall())
+    finally:
+        con.close()
+
+
+def test_ac1_index_sections_status_and_links(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert "Пределы" in r.text
-    assert "Производная" in r.text
+    assert "Пределы" in r.text and "Производная" in r.text
+    assert r.text.count("Не проверена") == 2
+    assert 'href="/test/1"' in r.text
+    assert 'href="/test/2"' in r.text
+    assert 'href="/results/1"' not in r.text
 
 
-def test_index_lists_tickets_under_sections_without_diagnostic(client, sample_data):
-    # USER decision: index expands each section into its ticket list (EXTRA, not in spec AC)
-    r = client.get("/")
-    assert r.status_code == 200
-    html = r.text
-    for t in sample_data["tickets"]:
-        assert f'href="/tickets/{t["number"]}"' in html
-        assert t["title"] in html
-
-    limits = html.index("Пределы")
-    derivative = html.index("Производная")
-    assert limits < derivative
-    for number in (1, 2):
-        link = html.index('href="/tickets/%d"' % number)
-        assert limits < link < derivative
-    assert html.index('href="/tickets/3"') > derivative
-
-    assert client.get("/tickets/1").status_code == 200
+def test_ac1_test_root_redirects_to_index(client):
+    r = client.get("/test", follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/"
 
 
-def test_ac2_results_percent_and_weak_list(client, submit_scenario):
-    resp = submit_scenario(client)
-    assert resp.status_code == 303
-    r = client.get("/results")
-    assert r.status_code == 200
-    assert "67%" in r.text
-    assert "100%" in r.text
-    weak = _repeat_section(r.text)
-    assert "Предел последовательности" in weak
-    assert "Замечательные пределы" not in weak
-    assert "Теорема Ролля" not in weak
-    assert "/tickets/1" in weak
-    assert "/tickets/2" not in weak
-    assert "/tickets/3" not in weak
+def test_ac2_s1_redirect_and_topic_results(client, submit_s1):
+    r = submit_s1(client)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/results/1"
+    page = client.get("/results/1")
+    assert page.status_code == 200
+    assert _score_vals(page.text)[0] == "67%"
+    assert _score_after(page.text, "№1. Предел последовательности") == "50%"
+    assert _score_after(page.text, "№2. Замечательные пределы") == "100%"
+    assert _weak_numbers(page.text, "Что повторять в теме") == [1]
 
 
-def test_ac3_data_survives_app_restart(db_path, submit_scenario):
+def test_ac2_summary_and_index_after_s1(client, submit_s1):
+    submit_s1(client)
+    page = client.get("/results")
+    assert page.status_code == 200
+    assert _score_after(page.text, "Пределы") == "67%"
+    assert _score_after(page.text, "Производная") == "—"
+    assert _weak_numbers(page.text) == [1]
+    index = client.get("/")
+    assert _score_after(index.text, "Пределы") == "67%"
+    assert 'href="/results/1"' in index.text
+    assert index.text.count("Не проверена") == 1
+
+
+def test_ac3_data_survives_app_restart(db_path, submit_s1):
     first = TestClient(create_app(db_path))
-    submit_scenario(first)
-    before = first.get("/results").text
+    submit_s1(first)
+    before = _weak_numbers(first.get("/results/1").text, "Что повторять в теме")
     sid = first.cookies.get("sid")
-    assert sid
+    assert sid and before == [1]
 
     second = TestClient(create_app(db_path))
     second.cookies.set("sid", sid)
-    after = second.get("/results")
-    assert after.status_code == 200
-    assert "Сначала пройди диагностику" not in after.text
-    assert "67%" in after.text
-    weak = _repeat_section(after.text)
-    assert "/tickets/1" in weak
-    assert "/tickets/2" not in weak
-    assert "/tickets/3" not in weak
-    assert "Предел последовательности" in _repeat_section(before)
+    page = second.get("/results/1")
+    assert page.status_code == 200
+    assert _score_vals(page.text)[0] == "67%"
+    assert _weak_numbers(page.text, "Что повторять в теме") == before
 
 
-def test_ac4_other_client_and_reset_see_no_data(client, db_path, submit_scenario):
-    submit_scenario(client)
-    assert "67%" in client.get("/results").text
-
+def test_ac4_new_client_and_reset_see_no_data(client, db_path, submit_s1):
+    submit_s1(client)
     stranger = TestClient(create_app(db_path))
-    assert "Сначала пройди диагностику" in stranger.get("/results").text
+    assert NO_ATTEMPTS in stranger.get("/results").text
+    assert NOT_CHECKED in stranger.get("/results/1").text
 
     old_sid = client.cookies.get("sid")
     r = client.post("/reset", follow_redirects=False)
     assert r.status_code == 303
     assert r.headers["location"] == "/"
     assert client.cookies.get("sid") != old_sid
-    assert "Сначала пройди диагностику" in client.get("/results").text
+    assert NO_ATTEMPTS in client.get("/results").text
+    assert NOT_CHECKED in client.get("/results/1").text
 
 
-def test_ac5_card_marks_change_weak_list_and_diagnostic_resets(client, submit_scenario):
-    submit_scenario(client)
+def test_ac5_card_marks_change_weak_list_and_retest_resets_only_topic(client, db_path, submit_s1):
+    submit_s1(client)
+    weak = lambda: _weak_numbers(client.get("/results/1").text, "Что повторять в теме")
 
     r = client.post("/cards/1", data={"known": "1"}, follow_redirects=False)
     assert r.status_code == 303
     assert r.headers["location"] == "/tickets/1"
-    assert "/tickets/1" in _repeat_section(client.get("/results").text)
+    assert weak() == [1]
 
-    client.post("/cards/2", data={"known": "1"}, follow_redirects=False)
-    results = client.get("/results").text
-    assert "/tickets/1" not in _repeat_section(results)
-    assert "Все слабые вопросы повторены" in results
+    client.post("/cards/2", data={"known": "1"})
+    assert weak() == []
+    assert ALL_REPEATED in client.get("/results/1").text
 
-    client.post("/cards/2", data={"known": "0"}, follow_redirects=False)
-    assert "/tickets/1" in _repeat_section(client.get("/results").text)
+    client.post("/cards/2", data={"known": "0"})
+    assert weak() == [1]
 
-    client.post("/cards/2", data={"known": "1"}, follow_redirects=False)
-    assert "/tickets/1" not in _repeat_section(client.get("/results").text)
-    submit_scenario(client)
-    assert "/tickets/1" in _repeat_section(client.get("/results").text)
-    page = client.get("/tickets/1").text
-    assert "Не отмечено" in page
-    assert "Знаю" in page
+    client.post("/cards/2", data={"known": "1"})
+    client.post("/cards/4", data={"known": "1"})
+    assert weak() == []
+    submit_s1(client)
+    assert weak() == [1]
+    assert _marks(db_path) == {4: 1}
 
 
 def test_ac6_empty_submit_rejected_without_attempt(client, db_path):
-    before = _count_attempts(db_path)
-    r = client.post("/test", data={}, follow_redirects=False)
+    r = client.post("/test/1", data={}, follow_redirects=False)
     assert r.status_code == 400
     assert "Ответь хотя бы на один вопрос" in r.text
-    assert _count_attempts(db_path) == before
+    assert _count_attempts(db_path) == 0
 
 
-def test_ac6_partial_submit_accepted_and_unanswered_section_dashed(client, db_path):
-    before = _count_attempts(db_path)
-    r = client.post("/test", data={"q_2": "0"}, follow_redirects=False)
+def test_ac6_foreign_topic_question_only_rejected(client, db_path):
+    r = client.post("/test/1", data={"q_4": "0"}, follow_redirects=False)
+    assert r.status_code == 400
+    assert "Ответь хотя бы на один вопрос" in r.text
+    assert _count_attempts(db_path) == 0
+
+
+def test_ac6_invalid_value_ignored_valid_kept(client, db_path):
+    r = client.post("/test/1", data={"q_1": "x", "q_2": "1"}, follow_redirects=False)
     assert r.status_code == 303
-    assert r.headers["location"] == "/results"
-    assert _count_attempts(db_path) == before + 1
-
-    page = client.get("/results")
-    assert page.status_code == 200
-    assert "Сначала пройди диагностику" not in page.text
-    assert "0%" in page.text
-    assert "—" in page.text.split("Что повторять")[0]
-    weak = _repeat_section(page.text)
-    assert "/tickets/1" in weak
-    assert "/tickets/2" not in weak
-    assert "/tickets/3" not in weak
+    assert _count_attempts(db_path) == 1
 
 
-def test_ac7_unknown_ticket_card_and_bad_known(client):
-    assert client.get("/tickets/999").status_code == 404
-    assert client.post("/cards/999", data={"known": "1"}).status_code == 404
-    assert client.post("/cards/1", data={"known": "5"}).status_code == 400
+def test_ac6_partial_submit_unanswered_subtopic_dashed(client):
+    r = client.post("/test/1", data={"q_1": "0"}, follow_redirects=False)
+    assert r.status_code == 303
+    page = client.get("/results/1").text
+    assert _score_after(page, "№1. Предел последовательности") == "100%"
+    assert _score_after(page, "№2. Замечательные пределы") == "—"
+    assert _weak_numbers(page, "Что повторять в теме") == []
+    assert ALL_REPEATED in page
+
+
+def test_ac7_unknown_objects_return_html_404(client):
+    for r in (
+        client.get("/tickets/999"),
+        client.get("/test/99"),
+        client.get("/results/99"),
+        client.post("/cards/999", data={"known": "1"}),
+    ):
+        assert r.status_code == 404
+        assert r.headers["content-type"].startswith("text/html")
+
+
+def test_ac7_post_unknown_topic_404_extra(client):
+    assert client.post("/test/99", data={"q_1": "0"}).status_code == 404
+
+
+@pytest.mark.parametrize("data", [{"known": "5"}, {}])
+def test_ac7_bad_known_returns_400(client, data):
+    assert client.post("/cards/1", data=data).status_code == 400
 
 
 def test_ac8_validate_and_cli_check(sample_data, tmp_path):
@@ -185,24 +225,88 @@ def test_ac8_validate_and_cli_check(sample_data, tmp_path):
     assert good.returncode == 0
 
 
-def test_index_terminology_and_layout_5a(client):
-    # EXTRA (spec 5a): terminology, removed tagline, buttons
+def test_ac9_previous_attempt_shown(client, submit_s1):
+    submit_s1(client)
+    assert submit_s1(client, S1_FIXED).status_code == 303
+    page = client.get("/results/1").text
+    assert _score_vals(page)[0] == "100%"
+    assert "Прошлая проверка: 67%" in page
+
+
+def test_ac9_first_attempt_has_no_previous_line_extra(client, submit_s1):
+    submit_s1(client)
+    assert "Прошлая проверка: 67%" not in client.get("/results/1").text
+
+
+def test_ac10_mistakes_block_only_on_wrong_subtopic(client, submit_s1):
+    submit_s1(client)
+    page = client.get("/tickets/1").text
+    assert "Ошибки в последней проверке" in page
+    assert "frac{n+1}{n}" in page
+    assert "Ошибки в последней проверке" not in client.get("/tickets/2").text
+    assert "Ошибки в последней проверке" not in client.get("/tickets/3").text
+
+
+def test_ac10_no_mistakes_block_before_any_attempt_extra(client):
+    assert "Ошибки в последней проверке" not in client.get("/tickets/1").text
+
+
+def test_ac11_sid_cookie_attributes(client):
+    r = client.get("/")
+    header = r.headers["set-cookie"]
+    assert header.startswith("sid=")
+    low = header.lower()
+    assert "httponly" in low
+    assert "samesite=lax" in low
+    assert "max-age=31536000" in low
+
+
+def test_ac11_card_marks_isolated_between_clients(client, db_path, submit_s1):
+    other = TestClient(create_app(db_path))
+    submit_s1(client)
+    client.post("/cards/1", data={"known": "1"})
+    client.post("/cards/2", data={"known": "1"})
+    assert _weak_numbers(client.get("/results/1").text, "Что повторять в теме") == []
+
+    submit_s1(other)
+    assert _weak_numbers(other.get("/results/1").text, "Что повторять в теме") == [1]
+
+
+def test_ac12_foreign_origin_rejected(client):
+    r = client.post("/reset", headers={"Origin": "http://evil.example"}, follow_redirects=False)
+    assert r.status_code == 403
+
+
+def test_ac12_no_origin_and_same_origin_pass(client):
+    assert client.post("/reset", follow_redirects=False).status_code == 303
+    r = client.post("/reset", headers={"Origin": "http://testserver"}, follow_redirects=False)
+    assert r.status_code == 303
+
+
+def test_index_lists_subtopics_under_topics_extra(client, sample_data):
     html = client.get("/").text
-    assert "вопросов: " in html
-    assert "билетов:" not in html
-    assert "Узнай свои слабые билеты" not in html
-    for label in ("Пройти диагностику", "Что повторять", "Начать заново"):
-        assert label in html
+    limits, derivative = html.index("Пределы"), html.index("Производная")
+    for t in sample_data["tickets"]:
+        assert 'href="/tickets/%d"' % t["number"] in html
+    assert limits < html.index('href="/tickets/1"') < html.index('href="/tickets/2"') < derivative
+    assert html.index('href="/tickets/3"') > derivative
 
 
-def test_ticket_page_heading_and_title_5a(client):
-    # EXTRA (spec 5a): "Вопрос N." heading, no "Раздел:", tab title
+def test_test_page_groups_questions_by_subtopic_extra(client):
+    r = client.get("/test/1")
+    assert r.status_code == 200
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", r.text, re.S)
+    assert h1 and "Проверка: Пределы" in h1.group(1)
+    assert _h2(r.text) == ["№1. Предел последовательности", "№2. Замечательные пределы"]
+    assert re.findall(r'name="q_(\d+)"', r.text) == ["1"] * 3 + ["2"] * 3 + ["3"] * 3
+    assert "q_4" not in r.text
+
+
+def test_ticket_page_heading_and_topic_link_extra(client):
     html = client.get("/tickets/1").text
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
-    assert h1 and "Вопрос 1." in h1.group(1)
-    assert "Раздел:" not in html
-    title = re.search(r"<title[^>]*>(.*?)</title>", html, re.S)
-    assert title and "Вопрос 1 — Эпсилон" in title.group(1)
+    assert h1 and "№1. Предел последовательности" in h1.group(1)
+    assert "Тема:" in html and 'href="/results/1"' in html
 
 
 ANSWER_TEX = (
