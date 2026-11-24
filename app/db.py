@@ -72,7 +72,18 @@ def list_sections_with_counts(conn):
         "FROM sections s LEFT JOIN tickets t ON t.section_id = s.id "
         "GROUP BY s.id ORDER BY s.position, s.id"
     ).fetchall()
-    return [dict(r) for r in rows]
+    sections = [dict(r) for r in rows]
+    by_id = {}
+    for section in sections:
+        section["tickets"] = []
+        by_id[section["id"]] = section["tickets"]
+    tickets = conn.execute(
+        "SELECT section_id, number, title FROM tickets ORDER BY number"
+    ).fetchall()
+    for t in tickets:
+        if t["section_id"] in by_id:
+            by_id[t["section_id"]].append({"number": t["number"], "title": t["title"]})
+    return sections
 
 
 @contextmanager

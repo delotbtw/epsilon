@@ -12,7 +12,16 @@
 </div>
 <ul class="section-list">
   {% for s in sections %}
-  <li class="card-box"><span>{{ s.title }}</span><span class="muted num">билетов: {{ s.tickets_count }}</span></li>
+  <li class="card-box">
+    <details class="section-details">
+      <summary><span class="section-title">{{ s.title }}</span><span class="muted num">билетов: {{ s.tickets_count }}</span></summary>
+      <ul class="section-tickets">
+        {% for t in s.tickets|default([]) %}
+        <li><a href="/tickets/{{ t.number }}">№{{ t.number }}. {{ t.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </li>
   {% endfor %}
 </ul>
 {% else %}

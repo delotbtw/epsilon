@@ -30,6 +30,26 @@ def test_ac1_index_shows_sections(client):
     assert "Производная" in r.text
 
 
+def test_index_lists_tickets_under_sections_without_diagnostic(client, sample_data):
+    # USER decision: index expands each section into its ticket list (EXTRA, not in spec AC)
+    r = client.get("/")
+    assert r.status_code == 200
+    html = r.text
+    for t in sample_data["tickets"]:
+        assert f'href="/tickets/{t["number"]}"' in html
+        assert t["title"] in html
+
+    limits = html.index("Пределы")
+    derivative = html.index("Производная")
+    assert limits < derivative
+    for number in (1, 2):
+        link = html.index('href="/tickets/%d"' % number)
+        assert limits < link < derivative
+    assert html.index('href="/tickets/3"') > derivative
+
+    assert client.get("/tickets/1").status_code == 200
+
+
 def test_ac2_results_percent_and_weak_list(client, submit_scenario):
     resp = submit_scenario(client)
     assert resp.status_code == 303

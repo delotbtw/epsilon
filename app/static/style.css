@@ -80,7 +80,14 @@ main.container > h1 + .lead, main.container > h1 + .small { margin-top: var(--s-
 
 .card-box, .section-list li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
 .section-list { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
-.section-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); min-height: 44px; }
+.section-details > summary { gap: var(--s-3); padding: var(--s-3) var(--s-4); color: var(--ink); border-radius: var(--r-lg); }
+.section-details > summary::before { flex: none; color: var(--ink-blue); }
+.section-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.section-details > summary .num { flex: none; }
+.section-tickets { list-style: none; margin: 0; padding: 0 var(--s-4) var(--s-3); display: grid; gap: var(--s-1); }
+.section-list .section-tickets li { display: block; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.section-tickets a { display: flex; align-items: center; min-height: 44px; padding: var(--s-2) var(--s-3); border-radius: var(--r-md); overflow-wrap: anywhere; text-decoration: none; }
+.section-tickets a:hover { background: var(--ink-blue-soft); }
 
 .notice { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); border-left: 4px solid; color: var(--ink); }
 .notice-info { background: var(--ink-blue-soft); border-color: var(--ink-blue); }
