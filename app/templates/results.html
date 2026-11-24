@@ -2,31 +2,30 @@
 {% block title %}Результаты — Эпсилон{% endblock %}
 {% block content %}
 {% if not attempt %}
-<p class="notice">Сначала пройди диагностику</p>
+<p class="notice notice-info">Сначала пройди диагностику</p>
 <p><a class="btn btn-primary" href="/test">Пройти диагностику</a></p>
 {% else %}
-<h1>Результаты</h1>
-<table class="scores">
+<h1>Результат</h1>
+<ul class="scores card-box">
   {% for s in scores %}
-  <tr>
-    <td class="score-title">{{ s.title }}</td>
-    <td class="score-bar">
-      <div class="bar"><div class="bar-fill{% if s.percent is not none and s.percent < 50 %} low{% endif %}" style="width: {{ s.percent if s.percent is not none else 0 }}%"></div></div>
-    </td>
-    <td class="score-val">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</td>
-  </tr>
+  {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
+  <li class="score tone-{{ tone }}">
+    <span class="score-title">{{ s.title }}</span>
+    <span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>
+    {% if s.percent is not none %}<div class="bar"><div class="bar-fill" style="width: {{ s.percent }}%"></div></div>{% endif %}
+  </li>
   {% endfor %}
-</table>
+</ul>
 <h2>Что повторять</h2>
 {% if weak %}
 <ul class="ticket-list">
   {% for t in weak %}
-  <li><a class="ticket-card" href="/tickets/{{ t.number }}">Билет {{ t.number }}. {{ t.title }}</a></li>
+  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="badge badge-weak num">№ {{ t.number }}</span><span class="ticket-name">Билет {{ t.number }}. {{ t.title }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="notice ok">Все слабые билеты повторены</p>
+<p class="notice notice-ok">Все слабые билеты повторены</p>
 {% endif %}
-<p><a href="/">На главную</a></p>
+<p><a class="btn btn-ghost" href="/">На главную</a></p>
 {% endif %}
 {% endblock %}

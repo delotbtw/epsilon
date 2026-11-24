@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Эпсилон</h1>
 {% if sections %}
-<p class="lead">Короткая диагностика по матанализу покажет, какие билеты стоит повторить.</p>
+<h1>Найди, где не хватает эпсилон</h1>
+<p class="lead">Узнай свои слабые билеты по матану за 10 минут</p>
+<div class="actions">
+  <a class="btn btn-primary" href="/test">Пройти диагностику</a>
+  <a class="btn btn-secondary" href="/results">Что повторять</a>
+  <form method="post" action="/reset">
+    <button type="submit" class="btn btn-ghost">Начать заново</button>
+  </form>
+</div>
 <ul class="section-list">
   {% for s in sections %}
-  <li><span>{{ s.title }}</span><span class="muted">билетов: {{ s.tickets_count }}</span></li>
+  <li class="card-box"><span>{{ s.title }}</span><span class="muted num">билетов: {{ s.tickets_count }}</span></li>
   {% endfor %}
 </ul>
-<p class="actions">
-  <a class="btn btn-primary" href="/test">Пройти диагностику</a>
-  <a class="btn" href="/results">Что повторять</a>
-</p>
-<form method="post" action="/reset">
-  <button type="submit" class="btn btn-link">Начать заново</button>
-</form>
 {% else %}
-<p class="notice">Нет данных: запустите python seed.py</p>
+<p class="notice notice-info">Нет данных: запустите python seed.py</p>
 {% endif %}
 {% endblock %}

@@ -2,7 +2,8 @@
 {% block title %}Диагностика — Эпсилон{% endblock %}
 {% block content %}
 <h1>Диагностика</h1>
-{% if error %}<p class="error" role="alert"><strong>Ответь на все вопросы</strong></p>{% endif %}
+<p class="muted small">{{ groups|map(attribute='questions')|map('length')|sum }} вопросов · около 10 минут</p>
+{% if error %}<p class="notice notice-error" role="alert"><strong>Ответь на все вопросы</strong></p>{% endif %}
 <form method="post" action="/test">
   {% set ns = namespace(n=0) %}
   {% for g in groups %}
@@ -22,6 +23,6 @@
     {% endfor %}
   </section>
   {% endfor %}
-  <button type="submit" class="btn btn-primary">Завершить</button>
+  <button type="submit" class="btn btn-primary btn-block">Завершить</button>
 </form>
 {% endblock %}

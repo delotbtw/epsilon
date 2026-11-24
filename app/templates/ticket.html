@@ -1,16 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Билет {{ ticket.number }} — Эпсилон{% endblock %}
 {% block content %}
-<p><a href="/results">← К списку</a></p>
+<p class="back"><a href="/results">← К списку</a></p>
 <h1>Билет {{ ticket.number }}. {{ ticket.title }}</h1>
-<p class="muted">Раздел: {{ ticket.section_title }}</p>
+<p class="muted small">Раздел: {{ ticket.section_title }}</p>
 <div class="answer">{{ ticket.answer_tex }}</div>
 <h2>Карточки</h2>
 {% for c in ticket.cards %}
-<div class="card mark-{% if c.known == 1 %}known{% elif c.known == 0 %}unknown{% else %}none{% endif %}">
+{% if c.known == 1 %}{% set mark = 'known' %}{% set label = 'Знаю' %}{% elif c.known == 0 %}{% set mark = 'unknown' %}{% set label = 'Не знаю' %}{% else %}{% set mark = 'none' %}{% set label = 'Не отмечено' %}{% endif %}
+<div class="card mark-{{ mark }}">
+  <span class="badge badge-{{ mark }}">{{ label }}</span>
   <p class="card-front">{{ c.front_tex }}</p>
   <details><summary>Показать ответ</summary><div class="card-back">{{ c.back_tex }}</div></details>
-  <p class="mark">Отметка: <span class="badge">{% if c.known == 1 %}Знаю{% elif c.known == 0 %}Не знаю{% else %}Не отмечено{% endif %}</span></p>
   <form method="post" action="/cards/{{ c.id }}" class="card-actions">
     <button type="submit" name="known" value="1" class="btn btn-know">Знаю</button>
     <button type="submit" name="known" value="0" class="btn btn-unknown">Не знаю</button>
