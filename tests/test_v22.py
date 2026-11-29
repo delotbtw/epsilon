@@ -127,3 +127,10 @@ def test_ac24_print_stylesheet_served_and_linked_with_print_media(client):
     assert client.get("/static/print.css").status_code == 200
     link = element(client.get("/").text, r'<link[^>]*print\.css[^>]*>')
     assert 'media="print"' in link
+
+
+def test_ac25_how_steps_only_before_first_check(client, submit_s1):
+    steps = element(client.get("/").text, r'<ol[^>]*class="[^"]*\bhow-steps\b[^"]*"[^>]*>.*?</ol>')
+    assert len(re.findall(r"<li\b", steps)) == 3
+    submit_s1(client, S1_FIXED)
+    assert not re.search(r'class="[^"]*\bhow-steps\b', client.get("/").text)
