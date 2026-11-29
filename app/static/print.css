@@ -1,0 +1,10 @@
+.site-header, .theme-toggle, .ticket-nav, .card-actions, .back, .mistakes { display: none !important; }
+body, main, .answer, .card, .card-box { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+body { background-image: none !important; }
+.answer { border-left: 2px solid #000; }
+.answer-block { break-inside: avoid; }
+.answer-line em, .lead, .badge { color: #000 !important; }
+details > * { display: block !important; }
+details > summary { display: none; }
+.card { border: 1px solid #000; break-inside: avoid; }
+a { color: #000; text-decoration: none; }

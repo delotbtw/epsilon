@@ -12,6 +12,17 @@
 {% if has_prev %}<p class="muted">Прошлая проверка: {% if prev_percent is none %}—{% else %}{{ prev_percent }}%{% endif %}
   {% if percent is not none and prev_percent is not none %}{% set d = percent - prev_percent %}
   {% if d > 0 %}<span class="delta delta-up num">↑ +{{ d }} п.п.</span>{% elif d < 0 %}<span class="delta delta-down num">↓ −{{ -d }} п.п.</span>{% else %}<span class="delta num">→ без изменений</span>{% endif %}{% endif %}</p>{% endif %}
+{% if history and history|length >= 2 %}
+<section class="history">
+  <h2>История проверок</h2>
+  <svg class="history-chart" role="img" aria-label="История: {% for v in history %}{{ v }}%{% if not loop.last %}, {% endif %}{% endfor %}" viewBox="0 0 {{ history|length * 28 }} 100" preserveAspectRatio="none">
+    {% for v in history %}
+    <rect class="hbar-track" x="{{ loop.index0 * 28 + 4 }}" y="0" width="20" height="100" rx="2"/><rect class="hbar tone-{% if v < 50 %}weak{% elif v < 80 %}mid{% else %}known{% endif %}" x="{{ loop.index0 * 28 + 4 }}" y="{{ 100 - (v if v > 1 else 1) }}" width="20" height="{{ v if v > 1 else 1 }}" rx="2"/>
+    {% endfor %}
+  </svg>
+  <ol class="history-labels">{% for v in history %}<li class="num">{{ v }}%</li>{% endfor %}</ol>
+</section>
+{% endif %}
 <ul class="scores card-box">
   {% for s in subtopics %}
   {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}

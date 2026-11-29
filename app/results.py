@@ -56,6 +56,16 @@ def attempt_percent(conn, attempt_id):
     return _percent(row["correct"], row["total"])
 
 
+def section_history(conn, sid, section_id, limit=10):
+    percents = []
+    for attempt_id in section_attempt_ids(conn, sid, section_id, limit):
+        percent = attempt_percent(conn, attempt_id)
+        if percent is not None:
+            percents.append(percent)
+    percents.reverse()
+    return percents
+
+
 def subtopic_percents(conn, section_id, attempt_id):
     rows = conn.execute(
         "SELECT t.number, t.title, COUNT(a.question_id) AS total, "

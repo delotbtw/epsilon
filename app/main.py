@@ -113,12 +113,22 @@ def create_app(db_path):
     async def index(request: Request):
         with db.session(db_path) as conn:
             sections = db.list_sections_with_counts(conn)
-            status = {t["id"]: t for t in results.topic_statuses(conn, request.state.sid)}
+            statuses = results.topic_statuses(conn, request.state.sid)
+            status = {t["id"]: t for t in statuses}
+            summary = None
+            if results.has_attempts(conn, request.state.sid):
+                summary = {
+                    "checked": sum(1 for t in statuses if t["checked"]),
+                    "total": len(statuses),
+                    "weak_count": len(results.weak_tickets(conn, request.state.sid)),
+                }
         for s in sections:
             s["percent"] = status[s["id"]]["percent"]
             s["checked"] = status[s["id"]]["checked"]
         return templates.TemplateResponse(
-            request=request, name="index.html", context={"sections": sections}
+            request=request,
+            name="index.html",
+            context={"sections": sections, "summary": summary},
         )
 
     @app.get("/test")
@@ -177,6 +187,7 @@ def create_app(db_path):
                 "prev_percent": None,
                 "subtopics": [],
                 "weak": [],
+                "history": results.section_history(conn, sid, section_id),
             }
             if ids:
                 context["attempt"] = {"id": ids[0]}

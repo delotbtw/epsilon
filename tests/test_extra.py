@@ -108,10 +108,10 @@ def answer_page(tmp_path, sample_data):
     return TestClient(create_app(str(path))).get("/tickets/1").text
 
 
-def test_answer_italic_lead_blocks_and_escaping_5a(tmp_path, sample_data):
+def test_answer_lead_blocks_and_escaping_5a_11_1(tmp_path, sample_data):
     html = answer_page(tmp_path, sample_data)
-    assert "<em>Аксиомы сложения:</em>" in html
-    assert "<em>Теорема о пределе:</em>" in html
+    assert '<strong class="lead">Аксиомы сложения:</strong>' in html
+    assert '<strong class="lead">Теорема о пределе:</strong>' in html
     assert "<em>Просто строка" not in html
     assert "<em>Формула" not in html
     assert "Просто строка без двоеточия" in html
@@ -119,8 +119,8 @@ def test_answer_italic_lead_blocks_and_escaping_5a(tmp_path, sample_data):
 
     blocks = [m.start() for m in re.finditer(r'class="[^"]*\banswer-block\b', html)]
     assert len(blocks) == 3
-    assert blocks[0] < html.index("<em>Аксиомы сложения:</em>") < blocks[1]
-    assert blocks[1] < html.index("<em>Теорема о пределе:</em>") < blocks[2]
+    assert blocks[0] < html.index('<strong class="lead">Аксиомы сложения:</strong>') < blocks[1]
+    assert blocks[1] < html.index('<strong class="lead">Теорема о пределе:</strong>') < blocks[2]
     assert blocks[1] < html.index("Формула $f") < blocks[2]
     assert len(re.findall(r'class="[^"]*\banswer-line\b', html)) == 5
 

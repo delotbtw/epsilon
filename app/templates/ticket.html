@@ -2,13 +2,14 @@
 {% block title %}№{{ ticket.number }} — Эпсилон{% endblock %}
 {% block content %}
 <p class="back"><a href="/">← К списку</a></p>
-<h1>№{{ ticket.number }}. {{ ticket.title }}</h1>
+<h1 class="ticket-title">№{{ ticket.number }}. {{ ticket.title }}</h1>
 <p class="muted">Тема: <a href="/results/{{ ticket.section_id }}">{{ ticket.section_title }}</a></p>
 <div class="answer">
   {% for block in ticket.answer_blocks|default([]) %}
-  <div class="answer-block">
+  {% set k = block[0].kind if block and block[0].kind else "" %}
+  <div class="answer-block{% if k %} kind-{{ k }}{% endif %}">
     {% for line in block %}
-    <div class="answer-line">{% if line.lead %}<em>{{ line.lead }}</em> {% endif %}{{ line.text }}</div>
+    <div class="answer-line">{% if line.lead %}{% if line.kind %}<strong class="lead">{{ line.lead }}</strong>{% else %}<em>{{ line.lead }}</em>{% endif %} {% endif %}{{ line.text }}</div>
     {% endfor %}
   </div>
   {% endfor %}
@@ -25,7 +26,7 @@
   </ul>
 </section>
 {% endif %}
-<h2>Карточки</h2>
+<h2>Карточки <span class="cards-progress">Знаю {{ ticket.cards|selectattr("known", "equalto", 1)|list|length }} из {{ ticket.cards|length }}</span></h2>
 {% for c in ticket.cards %}
 {% if c.known == 1 %}{% set mark = 'known' %}{% set label = 'Знаю' %}{% elif c.known == 0 %}{% set mark = 'unknown' %}{% set label = 'Не знаю' %}{% else %}{% set mark = 'none' %}{% set label = 'Не отмечено' %}{% endif %}
 <div class="card mark-{{ mark }}">
@@ -38,4 +39,10 @@
   </form>
 </div>
 {% endfor %}
+{% if ticket.prev_number is not none or ticket.next_number is not none %}
+<nav class="ticket-nav" aria-label="Соседние подтемы">
+  {% if ticket.prev_number is not none %}<a class="ticket-nav-prev" href="/tickets/{{ ticket.prev_number }}">← №{{ ticket.prev_number }}</a>{% else %}<span></span>{% endif %}
+  {% if ticket.next_number is not none %}<a class="ticket-nav-next" href="/tickets/{{ ticket.next_number }}">№{{ ticket.next_number }} →</a>{% endif %}
+</nav>
+{% endif %}
 {% endblock %}
