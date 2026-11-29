@@ -16,7 +16,7 @@
       "number": 1,
       "section_id": 1,
       "title": "Предел последовательности",
-      "answer_tex": "Предел $\\lim_{n\\to\\infty} x_n = a$.",
+      "answer_tex": "Предел $\\lim_{n\\to\\infty} x_n = a$.\n\nТеорема. Предел единственен.",
       "questions": [
         {
           "text_tex": "Чему равен $\\lim_{n\\to\\infty} \\frac{1}{n}$?",
