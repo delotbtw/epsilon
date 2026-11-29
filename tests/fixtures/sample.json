@@ -16,6 +16,7 @@
       "number": 1,
       "section_id": 1,
       "title": "Предел последовательности",
+      "short_title": "Предел ½",
       "answer_tex": "Предел $\\lim_{n\\to\\infty} x_n = a$.\n\nТеорема. Предел единственен.",
       "questions": [
         {

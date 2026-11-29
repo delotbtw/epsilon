@@ -1,6 +1,13 @@
+import copy
 import re
+import sqlite3
+
+import pytest
+from fastapi.testclient import TestClient
 
 from app.db import split_answer
+from app.main import create_app
+from seed import validate
 from tests.conftest import S1_FIXED
 
 FIRST_ROW_KEYS = {"lead", "kind", "text"}
@@ -134,3 +141,69 @@ def test_ac25_how_steps_only_before_first_check(client, submit_s1):
     assert len(re.findall(r"<li\b", steps)) == 3
     submit_s1(client, S1_FIXED)
     assert not re.search(r'class="[^"]*\bhow-steps\b', client.get("/").text)
+
+
+@pytest.mark.parametrize("bad", ["", "  ", 5, "x" * 61])
+def test_ac26_short_title_invalid_rejected(sample_data, bad):
+    sample_data["tickets"][0]["short_title"] = bad
+    errors = validate(sample_data)
+    assert errors
+    assert any("short_title" in e for e in errors)
+
+
+def test_ac26_short_title_valid_or_absent_accepted(sample_data):
+    assert validate(sample_data) == []
+    sample_data["tickets"][0]["short_title"] = "x" * 60
+    assert validate(sample_data) == []
+    ok = copy.deepcopy(sample_data)
+    del ok["tickets"][0]["short_title"]
+    assert validate(ok) == []
+
+
+def test_ac27_ticket_page_h1_and_fulltitle(client):
+    page = client.get("/tickets/1").text
+    h1 = text_of(element(page, r"<h1[^>]*>.*?</h1>"))
+    assert "№1. Предел ½" in h1
+    assert "Предел последовательности" not in h1
+    full = text_of(element(page, r'<p[^>]*class="[^"]*\bticket-fulltitle\b[^"]*"[^>]*>.*?</p>'))
+    assert "Предел последовательности" in full
+
+
+def test_ac27_ticket_page_without_short_title(client):
+    page = client.get("/tickets/2").text
+    h1 = text_of(element(page, r"<h1[^>]*>.*?</h1>"))
+    assert "Замечательные пределы" in h1
+    assert not re.search(r"ticket-fulltitle", page)
+
+
+@pytest.mark.parametrize("url", ["/results", "/results/1"])
+def test_ac27_weak_list_item_uses_short_title(client, submit_s1, url):
+    submit_s1(client)
+    page = client.get(url).text
+    item = element(page, r'<li\b(?:(?!</li>).)*?href="/tickets/1"(?:(?!</li>).)*?</li>')
+    assert "Предел ½" in text_of(item)
+
+
+def test_ac27_test_page_h2_uses_short_title(client):
+    page = client.get("/test/1").text
+    h2s = [text_of(h) for h in re.findall(r"<h2[^>]*>.*?</h2>", page, re.S)]
+    ticket_h2 = [h for h in h2s if "№1" in h]
+    assert ticket_h2
+    assert any("Предел ½" in h for h in ticket_h2)
+
+
+def test_ac28_db_without_short_title_migrated(db_path):
+    con = sqlite3.connect(db_path)
+    if "short_title" in [r[1] for r in con.execute("PRAGMA table_info(tickets)")]:
+        con.execute("ALTER TABLE tickets DROP COLUMN short_title")
+        con.commit()
+    assert "short_title" not in [r[1] for r in con.execute("PRAGMA table_info(tickets)")]
+    con.close()
+
+    client = TestClient(create_app(db_path))
+
+    con = sqlite3.connect(db_path)
+    columns = [r[1] for r in con.execute("PRAGMA table_info(tickets)")]
+    con.close()
+    assert "short_title" in columns
+    assert client.get("/tickets/1").status_code == 200
