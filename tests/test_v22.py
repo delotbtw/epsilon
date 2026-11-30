@@ -95,14 +95,10 @@ def test_ac22_middle_ticket_has_both_links(client):
     assert "→" in nav
 
 
-def test_ac22_cards_progress_counts_known(client):
+def test_ac22_no_cards_progress(client):
     page = client.get("/tickets/1").text
-    progress = element(page, r'<span[^>]*class="[^"]*\bcards-progress\b[^"]*"[^>]*>.*?</span>')
-    assert text_of(progress) == "Знаю 0 из 2"
-    client.post("/cards/1", data={"known": "1"})
-    page = client.get("/tickets/1").text
-    progress = element(page, r'<span[^>]*class="[^"]*\bcards-progress\b[^"]*"[^>]*>.*?</span>')
-    assert text_of(progress) == "Знаю 1 из 2"
+    assert "cards-progress" not in page
+    assert "Знаю 0 из" not in page
 
 
 def test_ac23_no_history_after_single_attempt(client, submit_s1):
@@ -165,8 +161,7 @@ def test_ac27_ticket_page_h1_and_fulltitle(client):
     h1 = text_of(element(page, r"<h1[^>]*>.*?</h1>"))
     assert "№1. Предел ½" in h1
     assert "Предел последовательности" not in h1
-    full = text_of(element(page, r'<p[^>]*class="[^"]*\bticket-fulltitle\b[^"]*"[^>]*>.*?</p>'))
-    assert "Предел последовательности" in full
+    assert "ticket-fulltitle" not in page
 
 
 def test_ac27_ticket_page_without_short_title(client):

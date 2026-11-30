@@ -291,7 +291,6 @@ details[open] > summary::before { content: "▾"; }
 .answer-block .lead { font-weight: 600; } .answer-block.kind-thm .lead, .answer-block.kind-def .lead { color: var(--ink-blue); }
 .answer-block.kind-note .lead { color: var(--ink); } .answer-block.kind-proof .lead { color: var(--ink-muted); font-weight: 500; }
 .summary { text-align: center; color: var(--ink-muted); margin-top: var(--s-2); }
-.cards-progress { font: 500 14px/1 var(--font-text); color: var(--ink-muted); margin-left: var(--s-2); }
 .ticket-nav { display: flex; justify-content: space-between; margin-top: var(--s-5); } .ticket-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .history-chart { display: block; width: 100%; max-width: 360px; height: 120px; }
 .hbar-track { fill: var(--line); opacity: .5; }
