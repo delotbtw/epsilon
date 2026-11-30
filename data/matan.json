@@ -530,6 +530,17 @@
           ],
           "correct_index": 3,
           "explanation_tex": "В сумме $x_{2n}-x_n=\\frac1{n+1}+\\dots+\\frac1{2n}$ ровно $n$ слагаемых, каждое не меньше $\\frac1{2n}$, поэтому разность не меньше $\\frac12$ при любом $n$, и условие Коши нарушено. Соседние члены не годятся: $\\frac1{n+1}\\to0$, и это ничего не доказывает."
+        },
+        {
+          "text_tex": "У $x_n=(-1)^n$ есть подпоследовательность $x_{2k}\\to1$. Какая из оценок шага 3 доказательства достаточности для неё не выполняется?",
+          "options": [
+            "$|x_{n_k}-A|<\\frac\\varepsilon2$ при достаточно больших $k$",
+            "$|x_n|\\le\\max\\{|x_1|,\\dots,|x_N|,|x_{N+1}|+1\\}$",
+            "$|x_n-x_{n_k}|<\\frac\\varepsilon2$ при всех $n,n_k>n_\\varepsilon$",
+            "$|x_n-A|\\le|x_n-x_{n_k}|+|x_{n_k}-A|$"
+          ],
+          "correct_index": 2,
+          "explanation_tex": "При $\\frac\\varepsilon2<1$ номера $n,n_k$ разной чётности дают $|x_n-x_{n_k}|=2$: фундаментальности нет. Остальные оценки верны, поэтому сходимость подпоследовательности без неё не даёт сходимости всей последовательности."
         }
       ],
       "cards": [
@@ -540,6 +551,10 @@
         {
           "front_tex": "Необходимость в критерии Коши: идея",
           "back_tex": "$|x_n-x_m|\\le|x_n-A|+|A-x_m|<\\frac\\varepsilon2+\\frac\\varepsilon2$."
+        },
+        {
+          "front_tex": "Достаточность в критерии Коши: три шага",
+          "back_tex": "1) фундаментальная $\\Rightarrow$ ограничена ($\\varepsilon=1$); 2) Больцано–Вейерштрасс: $x_{n_k}\\to A$; 3) $|x_n-A|\\le|x_n-x_{n_k}|+|x_{n_k}-A|<\\frac\\varepsilon2+\\frac\\varepsilon2$."
         }
       ]
     },
@@ -741,6 +756,17 @@
           ],
           "correct_index": 2,
           "explanation_tex": "У $x\\sin\\frac1x$ нули есть в любой проколотой окрестности нуля ($x=\\frac1{\\pi n}$), поэтому $\\frac1f$ там не определена, хотя $f\\to0$. Условие $f\\ne0$ необходимо, чтобы $\\frac1f$ вообще имела смысл."
+        },
+        {
+          "text_tex": "Какая функция монотонна на $(0,1)$, но конечного $\\lim_{x\\to1-}f(x)$ не имеет?",
+          "options": [
+            "$f(x)=\\sin\\frac1{1-x}$",
+            "$f(x)=\\frac x{1+x}$",
+            "$f(x)=\\sqrt x$",
+            "$f(x)=\\ln\\frac1{1-x}$"
+          ],
+          "correct_index": 3,
+          "explanation_tex": "Функция $\\ln\\frac1{1-x}$ возрастает и не ограничена сверху, поэтому предел равен $+\\infty$. У $\\frac x{1+x}$ и $\\sqrt x$ пределы $\\frac12$ и $1$, а $\\sin\\frac1{1-x}$ не монотонна, и теорема к ней неприменима."
         }
       ],
       "cards": [
@@ -1224,6 +1250,17 @@
           ],
           "correct_index": 3,
           "explanation_tex": "Нужен вид $A\\Delta x+o(\\Delta x)$. Слагаемое $\\Delta x\\sin\\Delta x$ есть $o(\\Delta x)$, так что $A=2$. В остальных случаях $|\\Delta x|$, $\\sqrt{|\\Delta x|}$ и $\\Delta x\\sin\\frac1{\\Delta x}$ не являются $A\\Delta x+o(\\Delta x)$."
+        },
+        {
+          "text_tex": "Для $f(x)=x^2$ в точке $x_0=3$ запишем $\\Delta f(x_0)=f'(x_0)\\Delta x+\\alpha(\\Delta x)\\Delta x$, где $\\alpha(\\Delta x)=\\frac{\\Delta f(x_0)}{\\Delta x}-f'(x_0)$. Чему равна $\\alpha(\\Delta x)$?",
+          "options": [
+            "$\\Delta x^2$",
+            "$\\Delta x$",
+            "$6+\\Delta x$",
+            "$6\\Delta x+\\Delta x^2$"
+          ],
+          "correct_index": 1,
+          "explanation_tex": "$\\Delta f=(3+\\Delta x)^2-9=6\\Delta x+\\Delta x^2$, значит $\\frac{\\Delta f}{\\Delta x}=6+\\Delta x$ и $\\alpha=6+\\Delta x-6=\\Delta x\\to0$."
         }
       ],
       "cards": [
@@ -1292,6 +1329,17 @@
           ],
           "correct_index": 0,
           "explanation_tex": "Дифференцируемая в $x_0$ функция $f$ непрерывна в $x_0$, поэтому для окрестности $U_\\Delta(y_0)$, где определена $g$, найдётся $U_\\delta(x_0)$ с $f(x)\\in U_\\Delta(y_0)$. Область определения $g$ не обязана быть всей прямой."
+        },
+        {
+          "text_tex": "Каково уравнение касательной к графику $y=\\operatorname{arctg}x$ в точке с абсциссой $1$?",
+          "options": [
+            "$y=\\frac\\pi4+\\frac{x-1}2$",
+            "$y=\\frac\\pi4+(x-1)$",
+            "$y=\\frac12+\\frac\\pi4(x-1)$",
+            "$y=\\frac\\pi4-\\frac{x-1}2$"
+          ],
+          "correct_index": 0,
+          "explanation_tex": "$f(1)=\\frac\\pi4$, $f'(1)=\\frac1{1+1^2}=\\frac12$, поэтому $y=f(1)+f'(1)(x-1)=\\frac\\pi4+\\frac{x-1}2$. Знак минус дала бы $\\operatorname{arcctg}x$."
         }
       ],
       "cards": [
@@ -1360,6 +1408,17 @@
           ],
           "correct_index": 1,
           "explanation_tex": "Для $f(x)=x|x|$ имеем $f'(x)=2|x|$, и $f'(0)=0$ по определению. Но $f'=2|x|$ имеет в нуле излом, поэтому $f''(0)$ не существует: односторонние производные равны $2$ и $-2$."
+        },
+        {
+          "text_tex": "Чему равна $(\\sin2x)^{(7)}$?",
+          "options": [
+            "$128\\cos2x$",
+            "$-128\\sin2x$",
+            "$-64\\cos2x$",
+            "$-128\\cos2x$"
+          ],
+          "correct_index": 3,
+          "explanation_tex": "Каждое дифференцирование даёт множитель $2$ и сдвиг фазы на $\\frac\\pi2$: $2^7\\sin\\left(2x+\\frac{7\\pi}2\\right)=128\\sin\\left(2x+\\frac{3\\pi}2\\right)=-128\\cos2x$."
         }
       ],
       "cards": [
@@ -1370,6 +1429,10 @@
         {
           "front_tex": "Доказательство формулы Лейбница: метод",
           "back_tex": "Индукция по $n$; при переходе $n\\to n+1$ складывают коэффициенты $\\binom n{k-1}+\\binom nk=\\binom{n+1}k$."
+        },
+        {
+          "front_tex": "$(\\sin x)^{(n)}$ и $(\\ln x)^{(n)}$",
+          "back_tex": "$(\\sin x)^{(n)}=\\sin\\left(x+\\frac{\\pi n}2\\right)$; $(\\ln x)^{(n)}=\\frac{(-1)^{n-1}(n-1)!}{x^n}$."
         }
       ]
     },
