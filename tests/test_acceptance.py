@@ -47,7 +47,7 @@ def test_ac2_s1_redirect_and_topic_results(client, submit_s1):
     page = client.get("/results/1")
     assert page.status_code == 200
     assert score_vals(page.text)[0] == "67%"
-    assert score_after(page.text, "№1. Предел последовательности") == "50%"
+    assert score_after(page.text, "№1. Предел ½") == "50%"
     assert score_after(page.text, "№2. Замечательные пределы") == "100%"
     assert weak_numbers(page.text, "Что повторять в теме") == [1]
 
@@ -143,7 +143,7 @@ def test_ac6_partial_submit_unanswered_subtopic_dashed(client):
     r = client.post("/test/1", data={"q_1": "0"}, follow_redirects=False)
     assert r.status_code == 303
     page = client.get("/results/1").text
-    assert score_after(page, "№1. Предел последовательности") == "100%"
+    assert score_after(page, "№1. Предел ½") == "100%"
     assert score_after(page, "№2. Замечательные пределы") == "—"
     assert weak_numbers(page, "Что повторять в теме") == []
     assert ALL_REPEATED in page

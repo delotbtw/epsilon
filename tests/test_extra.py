@@ -79,7 +79,7 @@ def test_test_page_groups_questions_by_subtopic_extra(client):
     assert r.status_code == 200
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", r.text, re.S)
     assert h1 and "Проверка: Пределы" in h1.group(1)
-    assert h2(r.text) == ["№1. Предел последовательности", "№2. Замечательные пределы"]
+    assert h2(r.text) == ["№1. Предел ½", "№2. Замечательные пределы"]
     assert re.findall(r'name="q_(\d+)"', r.text) == ["1"] * 3 + ["2"] * 3 + ["3"] * 3
     assert "q_4" not in r.text
 
@@ -87,7 +87,7 @@ def test_test_page_groups_questions_by_subtopic_extra(client):
 def test_ticket_page_heading_and_topic_link_extra(client):
     html = client.get("/tickets/1").text
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
-    assert h1 and "№1. Предел последовательности" in h1.group(1)
+    assert h1 and "№1. Предел ½" in h1.group(1)
     assert "Тема:" in html and 'href="/results/1"' in html
 
 

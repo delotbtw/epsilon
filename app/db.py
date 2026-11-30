@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     number INTEGER UNIQUE NOT NULL,
     title TEXT NOT NULL,
     section_id INTEGER NOT NULL REFERENCES sections(id),
-    answer_tex TEXT NOT NULL
+    answer_tex TEXT NOT NULL,
+    short_title TEXT
 );
 CREATE TABLE IF NOT EXISTS questions (
     id INTEGER PRIMARY KEY,
@@ -72,6 +73,9 @@ def init_db(db_path):
         q_columns = [r["name"] for r in conn.execute("PRAGMA table_info(questions)")]
         if "explanation_tex" not in q_columns:
             conn.execute("ALTER TABLE questions ADD COLUMN explanation_tex TEXT")
+        t_columns = [r["name"] for r in conn.execute("PRAGMA table_info(tickets)")]
+        if "short_title" not in t_columns:
+            conn.execute("ALTER TABLE tickets ADD COLUMN short_title TEXT")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_attempts_sid_section ON attempts(sid, section_id, id)"
         )
@@ -92,11 +96,11 @@ def list_sections_with_counts(conn):
         section["tickets"] = []
         by_id[section["id"]] = section["tickets"]
     tickets = conn.execute(
-        "SELECT section_id, number, title FROM tickets ORDER BY number"
+        "SELECT section_id, number, title, short_title FROM tickets ORDER BY number"
     ).fetchall()
     for t in tickets:
         if t["section_id"] in by_id:
-            by_id[t["section_id"]].append({"number": t["number"], "title": t["title"]})
+            by_id[t["section_id"]].append({"number": t["number"], "title": t["title"], "short_title": t["short_title"]})
     return sections
 
 
@@ -122,7 +126,7 @@ def get_section(conn, section_id):
 
 def list_questions_by_ticket(conn, section_id):
     rows = conn.execute(
-        "SELECT t.number, t.title AS ticket_title, q.id, q.text_tex, q.options_json "
+        "SELECT t.number, t.title AS ticket_title, t.short_title, q.id, q.text_tex, q.options_json "
         "FROM questions q JOIN tickets t ON t.id = q.ticket_id "
         "WHERE t.section_id = ? ORDER BY t.number, q.id",
         (section_id,),
@@ -131,7 +135,8 @@ def list_questions_by_ticket(conn, section_id):
     for r in rows:
         if not groups or groups[-1]["number"] != r["number"]:
             groups.append(
-                {"number": r["number"], "title": r["ticket_title"], "questions": []}
+                {"number": r["number"], "title": r["ticket_title"],
+                 "short_title": r["short_title"], "questions": []}
             )
         groups[-1]["questions"].append(
             {"id": r["id"], "text_tex": r["text_tex"], "options": json.loads(r["options_json"])}
@@ -193,7 +198,7 @@ def save_attempt(conn, sid, section_id, answers):
 
 def get_ticket(conn, number, sid):
     t = conn.execute(
-        "SELECT t.id, t.number, t.title, t.answer_tex, t.section_id, "
+        "SELECT t.id, t.number, t.title, t.short_title, t.answer_tex, t.section_id, "
         "s.title AS section_title "
         "FROM tickets t JOIN sections s ON s.id = t.section_id WHERE t.number = ?",
         (number,),

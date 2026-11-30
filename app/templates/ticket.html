@@ -2,7 +2,8 @@
 {% block title %}№{{ ticket.number }} — Эпсилон{% endblock %}
 {% block content %}
 <p class="back"><a href="/">← К списку</a></p>
-<h1 class="ticket-title">№{{ ticket.number }}. {{ ticket.title }}</h1>
+<h1 class="ticket-title">№{{ ticket.number }}. {{ ticket.short_title or ticket.title }}</h1>
+{% if ticket.short_title %}<p class="ticket-fulltitle">{{ ticket.title }}</p>{% endif %}
 <p class="muted">Тема: <a href="/results/{{ ticket.section_id }}">{{ ticket.section_title }}</a></p>
 <div class="answer">
   {% for block in ticket.answer_blocks|default([]) %}

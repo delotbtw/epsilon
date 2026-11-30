@@ -23,7 +23,7 @@
 {% if weak %}
 <ul class="ticket-list">
   {% for t in weak %}
-  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="ticket-name">№{{ t.number }}. {{ t.title }} <span class="muted">{{ t.section_title }}</span></span><span class="arrow" aria-hidden="true">→</span></a></li>
+  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="ticket-name">№{{ t.number }}. {{ t.short_title or t.title }} <span class="muted">{{ t.section_title }}</span></span><span class="arrow" aria-hidden="true">→</span></a></li>
   {% endfor %}
 </ul>
 {% else %}

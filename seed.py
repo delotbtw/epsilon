@@ -37,6 +37,10 @@ def validate(data):
         for field in ("title", "answer_tex"):
             if _blank(t.get(field)):
                 errors.append(f"{label}: пустое поле {field}")
+        if "short_title" in t and (
+            _blank(t["short_title"]) or len(t["short_title"]) > 60
+        ):
+            errors.append(f"{label}: некорректное поле short_title")
         cards = t.get("cards") or []
         if not cards:
             errors.append(f"{label}: нет карточек")
@@ -81,9 +85,10 @@ def load(data, db_path):
         question_id = card_id = 0
         for ticket_id, t in enumerate(data["tickets"], 1):
             conn.execute(
-                "INSERT INTO tickets (id, number, title, section_id, answer_tex) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (ticket_id, t["number"], t["title"], t["section_id"], t["answer_tex"]),
+                "INSERT INTO tickets (id, number, title, section_id, answer_tex, short_title) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (ticket_id, t["number"], t["title"], t["section_id"], t["answer_tex"],
+                 t.get("short_title")),
             )
             counts["tickets"] += 1
             for q in t.get("questions", []):

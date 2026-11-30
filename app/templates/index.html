@@ -22,7 +22,7 @@
         <summary><span class="muted num section-count">{{ s.tickets_count|plural('подтема', 'подтемы', 'подтем') }}</span></summary>
         <ul class="section-tickets">
           {% for t in s.tickets|default([]) %}
-          <li><a href="/tickets/{{ t.number }}">№{{ t.number }}. {{ t.title }}</a></li>
+          <li><a href="/tickets/{{ t.number }}">№{{ t.number }}. {{ t.short_title or t.title }}</a></li>
           {% endfor %}
         </ul>
       </details>

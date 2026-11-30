@@ -68,7 +68,7 @@ def section_history(conn, sid, section_id, limit=10):
 
 def subtopic_percents(conn, section_id, attempt_id):
     rows = conn.execute(
-        "SELECT t.number, t.title, COUNT(a.question_id) AS total, "
+        "SELECT t.number, t.title, t.short_title, COUNT(a.question_id) AS total, "
         "COALESCE(SUM(a.is_correct), 0) AS correct "
         "FROM tickets t "
         "LEFT JOIN questions q ON q.ticket_id = t.id "
@@ -77,14 +77,15 @@ def subtopic_percents(conn, section_id, attempt_id):
         (attempt_id, section_id),
     ).fetchall()
     return [
-        {"number": r["number"], "title": r["title"], "percent": _percent(r["correct"], r["total"])}
+        {"number": r["number"], "title": r["title"], "short_title": r["short_title"],
+         "percent": _percent(r["correct"], r["total"])}
         for r in rows
     ]
 
 
 def weak_tickets(conn, sid, section_id=None):
     rows = conn.execute(
-        "SELECT t.number, t.title, t.section_id, s.title AS section_title "
+        "SELECT t.number, t.title, t.short_title, t.section_id, s.title AS section_title "
         "FROM tickets t JOIN sections s ON s.id = t.section_id "
         "WHERE EXISTS (SELECT 1 FROM answers a JOIN questions q ON q.id = a.question_id "
         "              WHERE a.attempt_id = " + LAST_ATTEMPT_OF_TICKET_SECTION + " "
@@ -96,7 +97,8 @@ def weak_tickets(conn, sid, section_id=None):
         (sid, sid),
     ).fetchall()
     return [
-        {"number": r["number"], "title": r["title"], "section_title": r["section_title"]}
+        {"number": r["number"], "title": r["title"], "short_title": r["short_title"],
+         "section_title": r["section_title"]}
         for r in rows
         if section_id is None or r["section_id"] == section_id
     ]

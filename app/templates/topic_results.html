@@ -27,7 +27,7 @@
   {% for s in subtopics %}
   {% if s.percent is none %}{% set tone = 'none' %}{% elif s.percent < 50 %}{% set tone = 'weak' %}{% elif s.percent < 80 %}{% set tone = 'mid' %}{% else %}{% set tone = 'known' %}{% endif %}
   <li class="score tone-{{ tone }}">
-    <span class="score-title">№{{ s.number }}. {{ s.title }}</span>
+    <span class="score-title">№{{ s.number }}. {{ s.short_title or s.title }}</span>
     <span class="score-val num">{% if s.percent is none %}—{% else %}{{ s.percent }}%{% endif %}</span>
     {% if s.percent is not none %}<div class="bar"><div class="bar-fill" style="width: {{ s.percent }}%"></div></div>{% endif %}
   </li>
@@ -37,7 +37,7 @@
 {% if weak %}
 <ul class="ticket-list">
   {% for t in weak %}
-  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="ticket-name">№{{ t.number }}. {{ t.title }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+  <li><a class="ticket-card" href="/tickets/{{ t.number }}"><span class="ticket-name">№{{ t.number }}. {{ t.short_title or t.title }}</span><span class="arrow" aria-hidden="true">→</span></a></li>
   {% endfor %}
 </ul>
 {% else %}
