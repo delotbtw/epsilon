@@ -8,3 +8,4 @@ details > * { display: block !important; }
 details > summary { display: none; }
 .card { border: 1px solid #000; break-inside: avoid; }
 a { color: #000; text-decoration: none; }
+.answer-block[class*="kind-"] { background: #fff !important; border-left-color: #000 !important; }

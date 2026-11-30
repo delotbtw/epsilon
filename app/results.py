@@ -58,10 +58,12 @@ def attempt_percent(conn, attempt_id):
 
 def section_history(conn, sid, section_id, limit=10):
     percents = []
-    for attempt_id in section_attempt_ids(conn, sid, section_id, limit):
+    for attempt_id in section_attempt_ids(conn, sid, section_id, limit * 3):
         percent = attempt_percent(conn, attempt_id)
         if percent is not None:
             percents.append(percent)
+        if len(percents) == limit:
+            break
     percents.reverse()
     return percents
 
