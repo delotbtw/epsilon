@@ -54,11 +54,11 @@ make up
 pytest -q
 ```
 
-Сейчас `52 passed`. Тесты проверяют критерии приёмки из [docs/spec.md](docs/spec.md) на фикстуре `tests/fixtures/sample.json`:
+Сейчас `63 passed`. Тесты проверяют критерии приёмки из [docs/spec.md](docs/spec.md) на фикстуре `tests/fixtures/sample.json`:
 
 - `tests/test_acceptance.py` — AC-1…AC-13 (проверка по темам, результаты, карточки, ошибки);
 - `tests/test_explanations.py` — AC-14…AC-18 (разбор ошибок);
-- `tests/test_v22.py` — AC-19…AC-25 (структура ответа, сводка, навигация, история, favicon и печать, шаги «как это работает»);
+- `tests/test_v22.py` — AC-19…AC-28 (структура ответа, сводка, навигация, история, favicon и печать, шаги «как это работает», короткие названия подтем);
 - `tests/test_extra.py` — дополнительные проверки граничных случаев.
 
 ## Структура
@@ -119,6 +119,8 @@ Dockerfile, docker-compose.yml, Makefile
 | L1 | python-developer-lite | перенос разбора ответа в `app/answer.py` |
 | C4 | general-purpose | снятие пометок «[?…]» в ответах по лекциям (26 из 27) |
 | F4 | frontend-developer-lite | шаги «как это работает» на главной, AC-25 |
+| C5, C6 | general-purpose | сверка формул с лекциями по всем подтемам, теорема о пределе монотонной функции в №10 |
+| T4, C7, W18 | tester, general-purpose, python-developer, frontend-developer | короткие названия подтем (lite вернул `NOT LITE`, задачу взял стандартный агент) |
 
 Разработчик не проверяет себя сам: приёмку делают тесты от отдельной роли и проверки оркестратора. Ревью делала другая модель (Opus), чем разработчики.
 
