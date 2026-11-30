@@ -2,3 +2,5 @@
 .how-steps li { counter-increment: how-step; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3); font-size: 15px; display: flex; gap: var(--s-2); align-items: flex-start; }
 .how-steps li::before { content: counter(how-step); display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink-blue); color: var(--on-accent); font-weight: 700; }
 @media (max-width: 480px) { .how-steps { grid-template-columns: 1fr; } }
+.answer-line em { font-style: normal; font-weight: 600; color: var(--ink-muted); }
+.answer-block .answer-line + .answer-line { margin-top: var(--s-2); }
