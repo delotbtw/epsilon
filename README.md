@@ -6,6 +6,16 @@
 
 Название — отсылка к ε из определения предела: сервис ищет, где знаний «не хватает на эпсилон».
 
+## Материалы для сдачи
+
+- Отчёт: [docs/report.pdf](docs/report.pdf) ([docx](docs/report.docx)).
+- Презентация (5 минут): [docs/presentation.html](docs/presentation.html), открыть в браузере; F — полный экран, S — окно докладчика. Сценарий: [docs/presentation.md](docs/presentation.md).
+- Свой скилл: [.claude/skills/ticket-digitizer/SKILL.md](.claude/skills/ticket-digitizer/SKILL.md).
+- Подтверждение MCP: [docs/mcp-context7.png](docs/mcp-context7.png).
+- Журнал агентных ролей: [docs/agents-log.md](docs/agents-log.md).
+- Спецификация: [docs/spec.md](docs/spec.md); ревью: [docs/reviews/](docs/reviews/); ADR: [docs/adr/](docs/adr/); деплой: [docs/deploy.md](docs/deploy.md).
+- Паспорт проекта: [project-plan.md](project-plan.md). Указатель по папке docs: [docs/README.md](docs/README.md).
+
 ## Скриншоты
 
 | Главная | Результат темы | Подтема |
@@ -90,7 +100,8 @@ app/static/          style.css (по брендбуку), home.css, print.css, f
 data/matan.json      контент: темы, подтемы, вопросы с разбором, карточки
 seed.py              загрузка и проверка контента
 tests/               pytest, tests/fixtures/sample.json
-docs/                спецификация, брендбук, пайплайн, журнал ролей
+docs/                спецификация, брендбук, пайплайн, журнал ролей (указатель: docs/README.md)
+project-plan.md      паспорт проекта
 .claude/skills/      свой скилл ticket-digitizer
 Dockerfile, docker-compose.yml, Makefile
 ```
@@ -148,13 +159,17 @@ Dockerfile, docker-compose.yml, Makefile
 
 Для сверки с актуальной документацией (FastAPI, Starlette, Jinja2, KaTeX, MDN) использовался Context7 MCP: `resolve-library-id` → `query-docs`. Выдержки прикладывались к брифам субагентов.
 
-Скриншот вызова и результата: `docs/mcp-context7.png` (TODO: сделать и положить файл).
+![Вызовы Context7 MCP](docs/mcp-context7.png)
+
+В сессии Claude Code вызваны `resolve-library-id` (FastAPI → `/websites/fastapi_tiangolo`) и `query-docs` («Jinja2Templates TemplateResponse with request argument»); ответ сверен с вызовами `TemplateResponse(request=…, name=…, context=…)` в `app/main.py`.
 
 ## Результаты проверки с пользователями
 
 Протокол сессии и таблица для Р2–Р5: [docs/usability.md](docs/usability.md).
 
-TODO: интервью и пробное использование ещё не проведены, заполнить по итогам.
+Интервью Р1: сосед по комнате, студент 1 курса. Затем опрошены пара одногруппников и пара студентов 3 курса: они описали то же. Проверяют себя на лёгких задачах и считают тему выученной, пробел обнаруживается на сложном задании, не видно, какие билеты слабые.
+
+Пробное использование на 3–5 студентах ещё не проведено, протокол готов. Целевая метрика: 4 из 5 укладываются в 10 минут и согласны со списком слабых подтем.
 
 ## Известные ограничения
 
@@ -162,6 +177,6 @@ TODO: интервью и пробное использование ещё не 
 - Название подтемы №20 — допущение: в конспекте стоит только «20.».
 - На ширине телефона длинные формулы в доказательствах (например, №18) прокручиваются внутри блока ответа по горизонтали; сама страница вбок не прокручивается.
 - Печатная версия подтемы (print.css) в браузере не проверялась.
-- В теме «Дифференцирование» 29 вопросов, в остальных 13–18: её проверка может занять больше 10 минут.
+- В теме «Дифференцирование» 29 вопросов, в остальных 15–21: её проверка может занять больше 10 минут.
 - Тема ещё не согласована с преподавателем.
 - За HTTPS-прокси проверка Origin требует доверия к `X-Forwarded-Proto`. В `docker-compose.prod.yml` это настроено (`FORWARDED_ALLOW_IPS`); при другом прокси без этого POST-запросы получат 403.
