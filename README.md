@@ -8,6 +8,7 @@
 
 ## Материалы для сдачи
 
+- Сайт: [exam-epsilon.ru](https://exam-epsilon.ru/).
 - Отчёт: [docs/report.pdf](docs/report.pdf) ([docx](docs/report.docx)).
 - Презентация (5 минут): [docs/presentation.html](docs/presentation.html), открыть в браузере; F — полный экран, S — окно докладчика. Сценарий: [docs/presentation.md](docs/presentation.md).
 - Свой скилл: [.claude/skills/ticket-digitizer/SKILL.md](.claude/skills/ticket-digitizer/SKILL.md).
